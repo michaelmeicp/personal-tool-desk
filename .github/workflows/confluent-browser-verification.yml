@@ -1,0 +1,44 @@
+name: Independent Confluent browser verification
+on:
+  push:
+    branches: [qa/confluent-browser-verification]
+permissions:
+  contents: read
+jobs:
+  native-browsers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install latest stable Chrome and Edge
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location --retry 3 https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o /tmp/cfsim-chrome.deb
+          python3 - <<'PY'
+          import hashlib, json, pathlib, urllib.request
+          url = 'https://edgeupdates.microsoft.com/api/products?view=enterprise'
+          data = json.load(urllib.request.urlopen(url, timeout=25))
+          stable = next(product for product in data if product['Product'] == 'Stable')
+          releases = [r for r in stable['Releases'] if r['Platform'] == 'Linux' and r['Architecture'] == 'x64']
+          latest = max(releases, key=lambda r: tuple(map(int, r['ProductVersion'].split('.'))))
+          deb = next(a for a in latest['Artifacts'] if a['ArtifactName'] == 'deb')
+          path = pathlib.Path('/tmp/cfsim-edge.deb')
+          urllib.request.urlretrieve(deb['Location'], path)
+          assert hashlib.file_digest(path.open('rb'), 'sha256').hexdigest() == deb['Hash'].lower()
+          PY
+          sudo apt-get install -y /tmp/cfsim-chrome.deb /tmp/cfsim-edge.deb
+          google-chrome --version
+          microsoft-edge --version
+      - name: Exercise the simulator in both installed browsers
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m venv "$RUNNER_TEMP/cfsim-qa"
+          "$RUNNER_TEMP/cfsim-qa/bin/pip" install playwright==1.62.0
+          python3 -m http.server 8753 --bind 127.0.0.1 --directory site > "$RUNNER_TEMP/cfsim-http.log" 2>&1 &
+          for attempt in 1 2 3 4 5; do
+            if curl --fail --silent http://127.0.0.1:8753/confluent-simulator/ >/dev/null; then break; fi
+            sleep 1
+          done
+          "$RUNNER_TEMP/cfsim-qa/bin/python" .github/qa/confluent_browser_smoke.py --file site/confluent-simulator/index.html --http http://127.0.0.1:8753/confluent-simulator/
