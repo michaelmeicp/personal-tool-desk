@@ -1,0 +1,2785 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0e1a2b">
+<link rel="icon" href="data:,">
+<title>Confluent Platform (Simulator)</title>
+<style>
+:root {
+  color-scheme:light; --bg:#f3f6fb; --surface:#fff; --subtle:#f8faff; --stripe:#f7f9fc;
+  --ink:#13243c; --muted:#4e6078; --line:#d9e2ee; --navy:#0e1a2b; --blue:#0074e0;
+  --action:#0068ca; --strong:#0058ae; --blue-wash:#e9f4ff; --cyan:#00798a;
+  --green:#1e8e3e; --green-ink:#186b31; --green-wash:#e6f5e9; --orange:#f29900;
+  --orange-ink:#814c00; --orange-wash:#fff1d7; --red:#d93025; --red-ink:#a92921; --red-wash:#ffeae8;
+  --shadow:0 2px 5px #0e1a2b08; --sidebar:216px;
+}
+:root[data-theme="dark"] {
+  color-scheme:dark; --bg:#101a2a; --surface:#18263a; --subtle:#1b2b40; --stripe:#1b2a3f;
+  --ink:#ebf3ff; --muted:#b1c2d9; --line:#33465f; --action:#006bcf; --strong:#88c5ff;
+  --blue-wash:#1f3b58; --cyan:#63d8db; --green-ink:#99e5aa; --green-wash:#214032;
+  --orange-ink:#ffd78f; --orange-wash:#48371f; --red-ink:#ffada6; --red-wash:#4c2a2d; --shadow:none;
+}
+* { box-sizing:border-box }
+body { margin:0; color:var(--ink); background:var(--bg); font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif }
+button,input,select,textarea { font:inherit }
+button { cursor:pointer }
+button:disabled { cursor:not-allowed; opacity:.55 }
+a { color:var(--strong) }
+:focus-visible { outline:3px solid #348ded; outline-offset:2px }
+[hidden] { display:none!important }
+h1,h2,h3,p { margin:0 }
+h1 { font-size:clamp(24px,3vw,34px); line-height:1.18; letter-spacing:-.035em; overflow-wrap:anywhere }
+h2 { font-size:17px; line-height:1.3; letter-spacing:-.015em }
+h3 { font-size:14px; line-height:1.4 }
+small,.muted { color:var(--muted) }
+code,pre,textarea.code,.mono { font-family:ui-monospace,SFMono-Regular,Consolas,monospace }
+code { overflow-wrap:anywhere }
+pre { margin:0; white-space:pre-wrap; overflow-wrap:anywhere; padding:14px; border-radius:9px; background:var(--subtle); border:1px solid var(--line); font-size:12px }
+svg.icon { width:17px; height:17px; flex:none; vertical-align:middle }
+.skip { position:fixed; left:12px; top:-100px; z-index:12; padding:10px; background:var(--surface) }
+.skip:focus { top:12px }
+.app { display:grid; min-height:100vh; grid-template: auto auto minmax(0,1fr) auto / var(--sidebar) minmax(0,1fr) }
+.top { grid-column:1/-1; background:var(--navy); color:#eef6ff; display:flex; gap:16px; align-items:center; min-height:62px; padding:9px 22px; position:sticky; top:0; z-index:6; border-bottom:1px solid #2b4058 }
+.brand { display:flex; align-items:center; gap:11px; font-size:15px; letter-spacing:-.015em; font-weight:700; white-space:nowrap; margin-right:auto }
+.brandmark { display:grid; place-items:center; color:#a9daff; background:#203951; border:1px solid #33597e; border-radius:9px; width:34px; height:34px }
+.brandmark .icon { width:22px; height:22px }
+.top-controls,.row,.actions,.buttons { display:flex; align-items:center; gap:9px; flex-wrap:wrap }
+.top-controls { justify-content:flex-end }
+.top .button,.top select { color:#edf5ff; border-color:#384e69; background:#17283d; min-height:34px }
+.top .button:hover,.top select:hover { background:#25435f }
+.top .button.lessons { background:#193a57; border-color:#3a6388 }
+.top select { width:auto; max-width:190px }
+.top .top-label { color:#bfcee1; font-size:11px; margin:0 5px 0 0; display:inline }
+.banner { grid-column:1/-1; display:flex; align-items:center; gap:8px; padding:7px 22px; background:var(--blue-wash); color:var(--strong); border-bottom:1px solid var(--line); font-size:12px; font-weight:600 }
+.sidebar { background:var(--surface); border-right:1px solid var(--line); min-width:0; padding:16px 11px; grid-column:1 }
+.nav-heading { font-size:10px; letter-spacing:.11em; text-transform:uppercase; color:var(--muted); font-weight:800; padding:13px 12px 6px }
+.nav-button { display:flex; width:100%; text-align:left; border:1px solid transparent; border-left:3px solid transparent; gap:9px; align-items:center; padding:9px 9px; background:transparent; color:var(--muted); border-radius:6px; margin:2px 0; font-weight:600 }
+.nav-button:hover { background:var(--subtle); color:var(--ink) }
+.nav-button[aria-current="page"] { background:var(--blue-wash); color:var(--strong); border-left-color:var(--blue) }
+.nav-foot { border-top:1px solid var(--line); margin:16px 0 0; padding-top:9px }
+main { grid-column:2; min-width:0; padding:21px clamp(17px,2.3vw,34px) 26px; scroll-margin-top:80px }
+.crumb { display:flex; align-items:center; flex-wrap:wrap; gap:6px; color:var(--muted); font-size:12px; margin-bottom:14px; overflow-wrap:anywhere }
+.crumb .icon { width:12px; height:12px }
+.link { padding:0; border:0; background:transparent; font:inherit; color:var(--strong); text-align:left; text-decoration:underline; text-underline-offset:3px }
+.crumb .link { text-decoration:none }
+.crumb .link:hover { text-decoration:underline }
+.page-head { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:13px; margin-bottom:17px }
+.page-head .intro { color:var(--muted); margin-top:6px; max-width:72ch }
+.heading-line { display:flex; gap:12px; align-items:center; flex-wrap:wrap }
+.button { display:inline-flex; justify-content:center; align-items:center; gap:6px; min-height:34px; padding:5px 11px; border:1px solid var(--line); border-radius:7px; background:var(--surface); color:var(--ink); font-weight:650; white-space:nowrap; text-decoration:none }
+.button:hover:not(:disabled) { background:var(--subtle); border-color:var(--strong) }
+.button.primary { color:#fff; background:var(--action); border-color:var(--action) }
+.button.primary:hover:not(:disabled) { background:#005bb4; border-color:#005bb4 }
+.button.danger { color:var(--red-ink); border-color:var(--red-ink) }
+.button.quiet { border-color:transparent; background:transparent; color:var(--strong) }
+.button.icon-only { width:34px; flex:none; padding:5px }
+.button.small { font-size:12px; min-height:29px; padding:4px 8px }
+.pill { display:inline-flex; align-items:center; gap:5px; border-radius:20px; background:var(--blue-wash); color:var(--strong); padding:2px 8px; font-size:11px; font-weight:750; white-space:nowrap }
+.pill::before { content:""; display:block; width:6px; height:6px; border-radius:50%; background:currentColor }
+.pill.good { background:var(--green-wash); color:var(--green-ink) }
+.pill.warn { background:var(--orange-wash); color:var(--orange-ink) }
+.pill.bad { background:var(--red-wash); color:var(--red-ink) }
+.pill.neutral { background:var(--subtle); color:var(--muted); border:1px solid var(--line) }
+.panel,.metric,.environment { border:1px solid var(--line); border-radius:11px; background:var(--surface); box-shadow:var(--shadow); min-width:0 }
+.panel { margin-bottom:14px }
+.panel-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; padding:13px 15px; border-bottom:1px solid var(--line) }
+.panel-body { padding:14px 15px }
+.panel-body > * + * { margin-top:10px }
+.overview-metrics #lag-metric { grid-column:span 2 }
+.metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:11px; margin-bottom:14px }
+.metric { padding:12px 14px; min-height:87px }
+.metric .name { display:flex; align-items:center; gap:6px; color:var(--muted); font-size:12px; font-weight:650 }
+.metric .value { font-size:25px; line-height:1.2; font-weight:750; margin-top:5px; letter-spacing:-.04em; font-variant-numeric:tabular-nums }
+.metric .detail { color:var(--muted); font-size:11px; margin-top:3px }
+.metric[data-tone="warn"] .value { color:var(--orange-ink) }
+.metric[data-tone="bad"] .value { color:var(--red-ink) }
+.split { display:grid; grid-template-columns:minmax(0,1.38fr) minmax(0,1fr); gap:13px }
+.canvas-box { padding:10px 12px 6px }
+canvas { display:block; width:100%; height:155px }
+.legend { display:flex; flex-wrap:wrap; gap:12px; padding:0 16px 11px; color:var(--muted); font-size:11px }
+.legend span::before { content:""; width:12px; height:3px; display:inline-block; vertical-align:middle; margin-right:5px; background:var(--series,var(--blue)); border-radius:2px }
+.environment-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px }
+.environment { display:block; text-align:left; padding:19px; color:var(--ink); width:100% }
+.environment:hover { border-color:var(--blue); background:var(--subtle) }
+.environment .tile-icon,.tile-icon { width:35px; height:35px; border-radius:9px; display:grid; place-items:center; background:var(--blue-wash); color:var(--strong); flex:none }
+.environment .row { justify-content:space-between; margin-bottom:13px }
+.environment p { margin-top:4px; color:var(--muted) }
+.toolbar { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:10px; padding:11px 14px; border-bottom:1px solid var(--line) }
+.toolbar .row { align-items:end }
+.table-shell { overflow:auto; max-width:100% }
+table { width:100%; border-collapse:collapse; text-align:left; font-size:13px }
+th,td { padding:9px 13px; border-bottom:1px solid var(--line); vertical-align:middle }
+th { background:var(--subtle); color:var(--muted); text-align:left; font-size:11px; white-space:nowrap }
+th button { text-align:left; color:inherit; font:inherit; font-weight:750; border:0; padding:0; background:transparent }
+th button:hover { color:var(--strong); text-decoration:underline }
+tr:nth-child(even) td { background:var(--stripe) }
+tr:last-child td { border-bottom:0 }
+td .link { overflow-wrap:anywhere; font-weight:650 }
+td.number { font-variant-numeric:tabular-nums; white-space:nowrap }
+td.clip { max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+tr[data-open] { cursor:pointer }
+tr[data-open]:hover td { background:var(--blue-wash) }
+.empty { padding:22px 15px; color:var(--muted); text-align:center }
+.tabs { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:13px; border-bottom:1px solid var(--line) }
+.tabs button { padding:8px 11px; color:var(--muted); background:transparent; font-weight:680; border:0; border-bottom:2px solid transparent; white-space:nowrap }
+.tabs button:hover,.tabs button[aria-current="true"] { color:var(--strong); border-bottom-color:var(--blue) }
+label { display:block; font-size:12px; font-weight:650 }
+label > input,label > select,label > textarea { display:block; margin-top:4px }
+input,select,textarea { border:1px solid var(--line); border-radius:6px; background:var(--surface); color:var(--ink); padding:6px 8px; min-height:33px; min-width:0; width:100% }
+input[type=checkbox],input[type=range] { accent-color:var(--blue) }
+input[type=checkbox] { display:inline; width:auto; margin:0; min-height:auto }
+input[type=range] { min-width:120px; padding:0 }
+.inline-label { display:flex; gap:7px; align-items:center }
+.search { max-width:270px }
+.field { min-width:0 }
+.field-title { font-weight:750 }
+.field small { display:block; margin-top:4px }
+.field .error,.error-text { color:var(--red-ink); font-weight:650 }
+.choices { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px }
+textarea { min-height:125px; resize:vertical; tab-size:2; font-size:13px }
+textarea.code { min-height:185px }
+.notice { border:1px solid var(--line); border-left:3px solid var(--blue); border-radius:7px; background:var(--blue-wash); padding:9px 11px; color:var(--ink); overflow-wrap:anywhere }
+.notice.warn,.notice.bad { background:var(--orange-wash); border-left-color:var(--orange); color:var(--orange-ink) }
+.notice.bad { background:var(--red-wash); border-left-color:var(--red); color:var(--red-ink) }
+.notice.good { background:var(--green-wash); border-left-color:var(--green); color:var(--green-ink) }
+.notice:empty { display:none }
+.guide { grid-column:1/-1; position:sticky; bottom:0; z-index:5; background:var(--surface); border-top:1px solid var(--line); box-shadow:0 -5px 22px #0e1a2b10; min-width:0 }
+.guide-head { display:flex; align-items:center; flex-wrap:wrap; gap:7px; padding:7px 15px; border-bottom:1px solid var(--line) }
+.guide-title { font-weight:800; display:flex; align-items:center; gap:7px; margin-right:8px }
+.guide-title .icon { color:var(--strong) }
+.guide-tabs { display:flex; flex-wrap:wrap; gap:3px; margin-right:auto }
+.guide-tabs button { background:transparent; border:1px solid transparent; border-radius:6px; color:var(--muted); padding:4px 7px; font-size:12px; font-weight:650 }
+.guide-tabs button[aria-current="true"] { color:var(--strong); background:var(--blue-wash) }
+.guide select { width:auto; font-size:12px; min-height:29px; padding:3px 6px }
+.guide-body { padding:10px 16px 12px; height:112px; overflow:auto; overflow-wrap:anywhere }
+.guide-body p + p { margin-top:4px }
+.guide-body .lesson-progress { font-size:12px; color:var(--strong); font-weight:750; margin-bottom:3px }
+.log { margin:0; padding:0; list-style:none; font-size:12px }
+.log li { padding:3px 0; border-bottom:1px solid var(--line) }
+.log time { color:var(--muted); margin-right:8px }
+dialog { background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:13px; width:min(640px,calc(100% - 26px)); max-height:min(90vh,820px); padding:0; box-shadow:0 18px 80px #05142b55 }
+dialog.drawer { position:fixed; margin:0 0 0 auto; top:0; right:0; height:100%; max-height:100%; border-radius:12px 0 0 12px; width:min(560px,100%) }
+dialog::backdrop { background:#07172c87 }
+.dialog-head { position:sticky; top:0; display:flex; justify-content:space-between; gap:10px; align-items:center; background:var(--surface); padding:12px 16px; border-bottom:1px solid var(--line); z-index:1 }
+.dialog-head h2 { overflow-wrap:anywhere }
+.dialog-body { padding:15px 16px }
+.dialog-body > * + *,form > * + * { margin-top:11px }
+.dialog-body .buttons { justify-content:flex-end }
+.header-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto; gap:7px; align-items:end; margin-bottom:6px }
+.list-stack { display:grid; gap:8px }
+.list-card { display:flex; flex-wrap:wrap; justify-content:space-between; gap:9px; align-items:center; padding:10px 12px; background:var(--subtle); border:1px solid var(--line); border-radius:8px }
+.list-card p { font-size:12px; color:var(--muted); margin-top:2px }
+.config-grid { display:grid; grid-template-columns:minmax(120px,1fr) minmax(0,1.4fr); margin:0 }
+.config-grid dt,.config-grid dd { margin:0; padding:7px 9px; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
+.config-grid dt { color:var(--muted) }
+.config-grid dd { font-family:ui-monospace,SFMono-Regular,Consolas,monospace }
+.diff-add { color:var(--green-ink); background:var(--green-wash) }
+.diff-del { color:var(--red-ink); background:var(--red-wash) }
+.diff-add,.diff-del { display:block; padding:2px 6px }
+.flow { display:flex; align-items:stretch; gap:7px; position:relative; padding:11px 14px 13px }
+.flow-node { flex:1; min-width:0; position:relative; background:var(--subtle); border:1px solid var(--line); border-radius:8px; padding:8px; display:flex; flex-direction:column; justify-content:center; overflow-wrap:anywhere; font-size:12px }
+.flow-node.kafka { border-color:var(--blue); background:var(--blue-wash) }
+.flow-node small { font-size:11px }
+.flow-arrow { display:flex; align-items:center; justify-content:center; color:var(--muted) }
+.flow-dot { width:9px; height:9px; border-radius:50%; background:var(--blue); box-shadow:0 0 0 4px var(--blue-wash); position:absolute; bottom:3px; left:var(--from,16%); animation:flow .55s ease-out forwards }
+.flow-dot.wait { background:var(--orange); box-shadow:0 0 0 4px var(--orange-wash); left:38%; animation:none }
+.flow-dot.done { background:var(--green); --from:42%; --to:96% }
+@keyframes flow { to { left:var(--to,38%) } }
+.highlight { outline:2px solid var(--blue); outline-offset:2px; animation:pulse 1.7s ease-in-out infinite }
+@keyframes pulse { 50% { box-shadow:0 0 0 5px #0074e04d } }
+.arrived td { animation:arrival .4s ease-out }
+.elected td { animation:elected 2.8s ease-out }
+@keyframes arrival { from { transform:translateY(-6px); opacity:.35; background:var(--blue-wash) } }
+@keyframes elected { from { background:var(--orange-wash) } }
+.toast { position:fixed; bottom:161px; right:16px; max-width:min(480px,calc(100vw - 32px)); z-index:7; font-size:12px; box-shadow:var(--shadow); pointer-events:none }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0 }
+@media (max-width:1100px) {
+  :root { --sidebar:184px }
+  .top { gap:9px; padding-inline:13px }
+  .top-controls { gap:5px }
+  .top .top-label { display:none }
+}
+@media (max-width:760px) {
+  :root { --sidebar:0px }
+  .app { grid-template:auto auto auto minmax(0,1fr) auto / minmax(0,1fr) }
+  .top { position:relative; flex-wrap:wrap }
+  .brand { flex:1 0 100% }
+  .top-controls { justify-content:flex-start }
+  main { grid-column:1; padding:14px 12px }
+  .sidebar { padding:7px 10px; border-right:0; border-bottom:1px solid var(--line) }
+  .sidebar nav { display:flex; gap:4px; overflow-x:auto }
+  .sidebar .nav-heading { display:none }
+  .sidebar .nav-foot { margin:0; padding:0; border-top:0; flex:none }
+  .sidebar .nav-foot .button { min-height:30px; white-space:nowrap; font-size:12px }
+  .nav-button { width:auto; flex:none; font-size:12px; padding:6px 8px }
+  .metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .overview-metrics #lag-metric { grid-column:auto }
+  .split { grid-template-columns:1fr }
+  .flow { flex-wrap:wrap }
+  .flow-node { flex-basis:27% }
+  .flow-dot { display:none }
+  .guide-body { height:115px }
+  .button { white-space:normal }
+}
+@media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.001s!important; animation-iteration-count:1!important } }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to simulator content</a>
+<div class="app">
+  <header class="top">
+    <div class="brand"><span id="brandmark" class="brandmark" aria-hidden="true"></span><span>Confluent Platform (Simulator)</span></div>
+    <div class="top-controls" id="top-controls"></div>
+  </header>
+  <div class="banner" id="banner"></div>
+  <aside class="sidebar"><nav id="nav" aria-label="Simulator navigation"></nav></aside>
+  <main id="main" tabindex="-1"><div id="pipeline"></div><div id="page"></div></main>
+  <section class="guide" aria-label="Guide Panel">
+    <div class="guide-head" id="guide-head"></div>
+    <div class="guide-body" id="guide-body" aria-live="polite"></div>
+  </section>
+</div>
+<dialog id="modal" aria-labelledby="dialog-title"></dialog>
+<div id="toast" class="toast notice" role="status" hidden></div>
+<noscript>This learning simulator requires JavaScript.</noscript>
+<script>
+'use strict';
+const STORAGE = 'cfsim_lab_v1';
+const CELEBRATION = 'mgm.patron.celebration';
+const GROUP = 'mulesoft-celebration-consumer';
+const MDH = 'sa-mdh-producer';
+const MULE = 'sa-mulesoft';
+const ADMIN = 'lab-admin';
+const CAP = 500;
+const DAY = 86_400_000;
+const ENVIRONMENTS = ['mgm-prd', 'mgm-uat'];
+const AVRO = {
+  type:'record', name:'Celebration', namespace:'mo.mgm.patron',
+  fields:[
+    {name:'eventId', type:'string'}, {name:'patronTier', type:'string'},
+    {name:'eventType', type:{type:'enum', name:'EventType', symbols:['BIRTHDAY','JACKPOT','TIER_UPGRADE']}},
+    {name:'zone', type:'string'}, {name:'eventTime', type:{type:'long', logicalType:'timestamp-millis'}}
+  ]
+};
+const PLUGINS = {
+  'JDBC Source':['source','Poll rows from a database into a Kafka topic.'],
+  'HTTP Sink':['sink','Send topic records to an HTTP endpoint.'],
+  'Debezium CDC Source':['source','Capture database row changes as events.'],
+  'S3 Sink':['sink','Group topic records into object storage files.'],
+  'MQTT Source':['source','Ingest events from an MQTT broker.']
+};
+const ENDPOINT = 'pkc-mgm01.simulated.local:9092';
+const SCHEMA_MODES = ['BACKWARD','FORWARD','FULL','NONE'];
+const DEFAULT_TOPIC = {
+  partitions:6, replicationFactor:3, minInsyncReplicas:2, cleanupPolicy:'delete',
+  retentionMs:7*DAY, maxMessageBytes:1048588, schemaValidation:false
+};
+const $ = selector => document.querySelector(selector);
+const $$ = selector => [...document.querySelectorAll(selector)];
+const host = $('#page');
+const dialog = $('#modal');
+const enc = new TextEncoder();
+const has = (object, key) => Object.hasOwn(object,key);
+const num = value => Number(value).toLocaleString('en-US');
+const localTime = value => new Date(value).toLocaleTimeString('en-GB');
+const json = value => JSON.stringify(value,null,2);
+const safe = value => String(value ?? '').replace(/[&<>"']/g, character =>
+  ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[character]);
+const bounded = (value, min, max) => Math.min(max,Math.max(min,value));
+const isRecord = value => Boolean(value && typeof value === 'object' && !Array.isArray(value));
+const firstOffset = part => part.messages[0]?.offset ?? part.nextOffset;
+const byteCount = value => enc.encode(JSON.stringify(value)).length;
+const dateValue = date => new Date(date-new Date(date).getTimezoneOffset()*60000).toISOString().slice(0,16);
+
+const icons = {
+  logo:'<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M7 6h10M6 8l5 8m2 0 5-8"/>',
+  home:'<path d="m3 10 9-7 9 7v10H3zM9 20v-6h6v6"/>',
+  overview:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  brokers:'<rect x="4" y="3" width="16" height="7" rx="2"/><rect x="4" y="14" width="16" height="7" rx="2"/><path d="M8 7h.01M8 18h.01m5-11h4m-4 11h4"/>',
+  topics:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 9h14M5 15h14M8 6h.01M8 12h.01M8 18h.01"/>',
+  connect:'<path d="m9 15 6-6m-7 3-2 2a3 3 0 0 0 4 4l3-3m-2-6 3-3a3 3 0 0 1 4 4l-2 2"/>',
+  sql:'<path d="m8 6-5 6 5 6m8-12 5 6-5 6m-2-14-4 16"/>',
+  consumers:'<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2m2-15a3 3 0 0 1 0 6m1 3a5 5 0 0 1 3 4v2"/>',
+  schemas:'<path d="M9 4H7a2 2 0 0 0-2 2v3l-2 3 2 3v3a2 2 0 0 0 2 2h2m6-16h2a2 2 0 0 1 2 2v3l2 3-2 3v3a2 2 0 0 1-2 2h-2M9 12h6"/>',
+  security:'<path d="M12 3 4 6v5c0 4 3 7 8 10 5-3 8-6 8-10V6zM9 12l2 2 4-4"/>',
+  settings:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1M5.6 18.4l2.1-2.1m8.6-8.6 2.1-2.1"/>',
+  book:'<path d="M3 5h6a3 3 0 0 1 3 3 3 3 0 0 1 3-3h6v14h-6a3 3 0 0 0-3 2 3 3 0 0 0-3-2H3zm9 3v13"/>',
+  lesson:'<path d="m2 9 10-5 10 5-10 5zm4 2v5c3 3 9 3 12 0v-5m4-2v7"/>',
+  reset:'<path d="M3 5v5h5m-4 0a8 8 0 1 1 .6 7"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  right:'<path d="m9 6 6 6-6 6"/>',
+  arrow:'<path d="M4 12h15m-5-5 5 5-5 5"/>',
+  moon:'<path d="M20 15A8 8 0 0 1 9 4a8 8 0 1 0 11 11Z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/>',
+  warn:'<path d="m12 3 10 17H2zm0 6v4m0 3h.01"/>',
+  close:'<path d="m6 6 12 12M6 18 18 6"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',
+  up:'<path d="m6 15 6-6 6 6"/>',
+  play:'<path d="m8 5 12 7-12 7z"/>',
+  pause:'<path d="M8 5v14M16 5v14"/>',
+  traffic:'<path d="M3 13h4l3-8 4 14 3-8h4"/>',
+  check:'<path d="m5 12 4 4 10-10"/>',
+  flow:'<rect x="2" y="9" width="5" height="6" rx="1"/><rect x="17" y="9" width="5" height="6" rx="1"/><path d="M7 12h10m-5-4 4 4-4 4"/>'
+};
+function icon(name) {
+  return '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[name]+'</svg>';
+}
+const pages = [
+  ['overview','Overview'], ['brokers','Brokers'], ['topics','Topics'], ['connect','Connect'],
+  ['sql','ksqlDB / Flink SQL'], ['consumers','Consumers'], ['schemas','Schema Registry'],
+  ['security','Security'], ['settings','Cluster Settings']
+];
+const pageName = id => pages.find(page => page[0] === id)?.[1] ?? 'Environments';
+
+function hashKey(value) {
+  let hash = 2166136261;
+  for (const byte of enc.encode(value)) hash = Math.imul(hash ^ byte, 16777619);
+  return hash >>> 0;
+}
+function demoValue(index, type, when = Date.now()) {
+  return {
+    eventId:'LAB-'+String(index).padStart(5,'0'), patronTier:['GOLD','PLATINUM','SILVER'][index%3],
+    eventType:type ?? ['BIRTHDAY','JACKPOT','TIER_UPGRADE'][index%3],
+    zone:['ZONE-A','ZONE-B','ZONE-C'][index%3], eventTime:when
+  };
+}
+function newLab(env) {
+  const now = Date.now();
+  const lab = {
+    env, id:env === 'mgm-prd' ? 'lkc-mgm01' : 'lkc-mgm01-uat', name:'mgm-kafka-01',
+    brokers:[1,2,3].map((id,i) => ({id,status:'Online',rack:['A','B','C'][i],bytesIn:0,bytesOut:0})),
+    topics:[], subjects:[], connectors:[], acls:[], apiKeys:[], streams:[],
+    group:{id:GROUP, principal:MULE, state:'Stable', running:true, count:2, speed:8,
+      members:[], committedOffsets:{}, cursor:0, rebalanceUntil:0, lastError:''},
+    traffic:false, diskFull:false, metrics:[], produced:0, log:[], routes:[],
+    recentDelivery:null, schemaFault:false, sequence:0, schemaId:1, ruleId:0, clock:0,
+    activeScenarios:{}, lesson:{active:null,step:0,results:{},tracking:{},skipped:[]}, query:null
+  };
+  for (const [name,partitions,internal] of [
+    [CELEBRATION,6,false],[CELEBRATION+'.dlq',1,false],['mgm.slot.jackpot',6,false],['_schemas',1,true]
+  ]) lab.topics.push(buildTopic(lab,{...DEFAULT_TOPIC,name,partitions,internal}));
+  lab.connectors.push(
+    newConnector('jdbc-source-mdh-celebration','JDBC Source',{url:'jdbc:simulated://mdh/celebrations',topic:CELEBRATION,poll:1000,keyColumn:'patron_id'}),
+    newConnector('http-sink-audit','HTTP Sink',{url:'https://audit.simulated.local/events',topic:CELEBRATION,poll:1000,keyColumn:''},'PAUSED')
+  );
+  const celebration = lab.topics[0];
+  for (let i=1;i<=18;i++) {
+    const when = now-19000+i*1000;
+    appendRecord(lab,celebration,'PAT-'+String((i%7)+1).padStart(3,'0'),demoValue(i,undefined,when),[{key:'source',value:'MDH-LAB'}],when);
+  }
+  lab.sequence=18;
+  for (const part of celebration.partitionsData) {
+    lab.group.committedOffsets[offsetKey(celebration,part)] = part.nextOffset;
+  }
+  assign(lab);
+  lab.subjects.push({subject:CELEBRATION+'-value',compatibility:'BACKWARD',versions:[{version:1,id:lab.schemaId,type:'AVRO',schema:AVRO}]});
+  for (const rule of [
+    [MDH,'TOPIC','mgm.','PREFIXED','WRITE'],[MULE,'TOPIC',CELEBRATION,'LITERAL','READ'],
+    [MULE,'GROUP',GROUP,'LITERAL','READ'],[ADMIN,'TOPIC','*','LITERAL','ALL'],[ADMIN,'GROUP','*','LITERAL','ALL']
+  ]) addRule(lab,...rule,'ALLOW');
+  lab.apiKeys.push({key:'CFSIM-••••-7C41',owner:MULE,scope:'Cluster '+lab.id,created:now});
+  for (let i=0;i<14;i++) lab.metrics.push({in:0,out:0,lag:0,topics:{}});
+  lab.log.push({time:now,code:'LAB_READY',summary:lab.name,severity:'good'});
+  return lab;
+}
+function newConnector(name, plugin, config, status = 'RUNNING') {
+  return {name,type:PLUGINS[plugin][0],plugin,status,tasks:[{id:0,status,trace:''}],config,dbFailure:false,pollAt:0,processed:0,sinkCursor:{}};
+}
+function addRule(lab, principal, resourceType, name, pattern, operation, permission) {
+  lab.acls.push({id:++lab.ruleId,principal:'User:'+principal,resourceType,name,pattern,operation,permission});
+}
+function buildTopic(lab, config) {
+  const brokers = lab.brokers.filter(broker => broker.status === 'Online').map(broker => broker.id);
+  const topic = {...config,internal:config.internal ?? false,roundRobin:0,bytesIn:0,bytesOut:0,partitionsData:[]};
+  for (let i=0;i<topic.partitions;i++) {
+    const replicas = Array.from({length:topic.replicationFactor},(_,n) => brokers[(i+n)%brokers.length]);
+    topic.partitionsData.push({id:i,leader:replicas[0] ?? null,replicas,isr:replicas.slice(),messages:[],nextOffset:0,elected:0});
+  }
+  return topic;
+}
+function makeState() {
+  return {
+    version:1, env:'mgm-prd', theme:'light', guideLevel:0, language:'en', guideOpen:true,
+    integration:false, production:newLab('mgm-prd'), uat:newLab('mgm-uat')
+  };
+}
+let storageMessage = '';
+let state;
+let lab;
+let secondsSinceSave = 0;
+function persist() {
+  try {
+    const snapshot = JSON.stringify(state);
+    localStorage.setItem(STORAGE,snapshot);
+    storageMessage = '';
+  } catch {
+    storageMessage = 'Browser storage is unavailable or full. Latest changes remain active until this tab closes.';
+  }
+  secondsSinceSave=0;
+  renderBanner();
+}
+const topicNamed = (name, source = lab) => source.topics.find(topic => topic.name === name);
+const subjectNamed = (name, source = lab) => source.subjects.find(subject => subject.subject === name);
+const dataTopic = source => topicNamed(CELEBRATION,source);
+const offsetKey = (topic,part) => topic.name+'-'+part.id;
+const lagOf = (source,topic,part) => Math.max(0,part.nextOffset-(source.group.committedOffsets[offsetKey(topic,part)] ?? firstOffset(part)));
+const totalLag = (source = lab) => dataTopic(source)?.partitionsData.reduce((total,part) => total+lagOf(source,dataTopic(source),part),0) ?? 0;
+const under = topic => topic.partitionsData.filter(part => part.isr.length < part.replicas.length).length;
+const urp = source => source.topics.reduce((total,topic) => total+under(topic),0);
+const online = source => source.brokers.filter(broker => broker.status === 'Online').length;
+const health = source => online(source) === 0 ? 'Offline' : online(source)<3 || source.diskFull ? 'Warning' : 'Healthy';
+const currentTopic = () => topicNamed(view.topic);
+const currentSubject = () => subjectNamed(view.subject);
+const messagesOf = topic => topic ? topic.partitionsData.flatMap(part => part.messages.map(message => ({...message,partition:part.id}))) : [];
+function appendRecord(source, topic, key, value, headers, timestamp = Date.now()) {
+  const partition = key === '' ? topic.roundRobin++ % topic.partitions : hashKey(key)%topic.partitions;
+  const part = topic.partitionsData[partition];
+  const message = {offset:part.nextOffset++,key,value,headers,timestamp,bytes:byteCount({key,value,headers})};
+  part.messages.push(message);
+  const retention = Math.max(0,part.messages.length-CAP);
+  if (retention) part.messages.splice(0,retention);
+  topic.bytesIn+=message.bytes;
+  const broker = source.brokers.find(b => b.id === part.leader);
+  if (broker) broker.bytesIn+=message.bytes;
+  return {topic:topic.name,partition,message,retention};
+}
+function choosePartition(topic,key) {
+  return key === '' ? topic.roundRobin%topic.partitions : hashKey(key)%topic.partitions;
+}
+function authorized(source,principal,resourceType,name,operation) {
+  const rules = source.acls.filter(rule => rule.principal === 'User:'+principal && rule.resourceType === resourceType &&
+    (rule.operation === operation || rule.operation === 'ALL') &&
+    (rule.pattern === 'PREFIXED' ? name.startsWith(rule.name) : rule.name === '*' || name === rule.name));
+  return rules.some(rule => rule.permission === 'ALLOW') && !rules.some(rule => rule.permission === 'DENY');
+}
+function consumerError(source) {
+  if (!dataTopic(source)) return 'UNKNOWN_TOPIC_OR_PARTITION';
+  if (!authorized(source,MULE,'TOPIC',CELEBRATION,'READ')) return 'TOPIC_AUTHORIZATION_FAILED';
+  if (!authorized(source,MULE,'GROUP',GROUP,'READ')) return 'GROUP_AUTHORIZATION_FAILED';
+  return '';
+}
+function changeBroker(source,id,status) {
+  const broker = source.brokers.find(item => item.id === id);
+  if (broker.status === status) return 0;
+  broker.status=status;
+  let moved=0;
+  for (const topic of source.topics) {
+    for (const part of topic.partitionsData) {
+      part.isr=part.replicas.filter(replica => source.brokers.some(b => b.id === replica && b.status === 'Online'));
+      if (part.isr.includes(part.leader)) continue;
+      const newLeader = part.isr[0] ?? null;
+      if (newLeader !== part.leader) {
+        part.leader=newLeader;
+        part.elected=Date.now();
+        moved++;
+      }
+    }
+  }
+  return moved;
+}
+function assign(source) {
+  const group = source.group;
+  group.members = group.running ? Array.from({length:group.count},(_,i) =>
+    ({clientId:'mulesoft-'+String(i+1).padStart(2,'0'),host:'simulated-node-'+(i+1),assignedPartitions:[]})) : [];
+  if (!group.members.length) return;
+  for (const part of dataTopic(source)?.partitionsData ?? []) {
+    group.members[part.id%group.members.length].assignedPartitions.push(part.id);
+  }
+}
+function stopConsumer(source,error = '') {
+  const group = source.group;
+  group.running=false;
+  group.state='Empty';
+  group.members=[];
+  group.rebalanceUntil=0;
+  group.lastError=error;
+}
+function startConsumer(source) {
+  const failure=consumerError(source);
+  if (failure) { stopConsumer(source,failure); return failure; }
+  const group=source.group;
+  group.running=true;
+  group.state='Stable';
+  group.rebalanceUntil=0;
+  group.lastError='';
+  assign(source);
+  return '';
+}
+function equalType(first, second) {
+  if (first === second) return true;
+  if (!first || !second || typeof first !== 'object' || typeof second !== 'object') return false;
+  const keys=Object.keys(first);
+  return Array.isArray(first) === Array.isArray(second) && keys.length===Object.keys(second).length &&
+    keys.every(key => has(second,key) && equalType(first[key],second[key]));
+}
+function validAvroValue(type,value) {
+  if (Array.isArray(type)) return type.some(branch => validAvroValue(branch,value));
+  if (isRecord(type)) {
+    if (type.type === 'enum') return type.symbols.includes(value);
+    if (type.type === 'record') return isRecord(value) && type.fields.every(field => has(value,field.name) ?
+      validAvroValue(field.type,value[field.name]) : has(field,'default'));
+    if (type.type === 'array') return Array.isArray(value) && value.every(item => validAvroValue(type.items,item));
+    if (type.type === 'map') return isRecord(value) && Object.values(value).every(item => validAvroValue(type.values,item));
+    return validAvroValue(type.type,value);
+  }
+  if (type === 'null') return value === null;
+  if (['int','long'].includes(type)) return Number.isSafeInteger(value) && (type !== 'int' || value>=-2147483648 && value<=2147483647);
+  if (['float','double'].includes(type)) return typeof value === 'number' && Number.isFinite(value);
+  if (type === 'bytes') return typeof value === 'string';
+  return typeof value === type;
+}
+function validJsonValue(schema,value) {
+  if (!isRecord(schema)) return schema === true;
+  if (schema.enum && !schema.enum.some(entry => equalType(entry,value))) return false;
+  if (has(schema,'const') && !equalType(schema.const,value)) return false;
+  const matches = type => type === 'array' ? Array.isArray(value) : type === 'object' ? isRecord(value) :
+    type === 'null' ? value === null : type === 'integer' ? Number.isInteger(value) : typeof value === type;
+  if (schema.type && ![schema.type].flat().some(matches)) return false;
+  if (Array.isArray(value) && schema.items && !value.every(item => validJsonValue(schema.items,item))) return false;
+  if (!isRecord(value)) return true;
+  const props=schema.properties ?? {};
+  return (schema.required ?? []).every(name => has(value,name)) &&
+    Object.entries(value).every(([name,item]) => has(props,name) ? validJsonValue(props[name],item) : schema.additionalProperties !== false);
+}
+function schemaFor(source,topic,suffix) {
+  return subjectNamed(topic.name+'-'+suffix,source)?.versions.at(-1);
+}
+function accepts(version,value) {
+  return version.type === 'AVRO' ? validAvroValue(version.schema,value) : validJsonValue(version.schema,value);
+}
+function validateSchema(type,schema) {
+  if (!isRecord(schema)) return 'Schema must be a JSON object.';
+  if (type === 'AVRO') {
+    if (schema.type !== 'record' || !/^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*$/.test(schema.name ?? '') || !Array.isArray(schema.fields)) {
+      return 'Avro lab schemas require a named record with a fields array.';
+    }
+    const seen = new Set();
+    for (const field of schema.fields) {
+      if (!isRecord(field) || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(field.name ?? '') || !has(field,'type') || seen.has(field.name)) {
+        return 'Avro field names must be valid and unique, with a type for every field.';
+      }
+      seen.add(field.name);
+      if (!validAvroType(field.type)) return 'Unsupported or malformed Avro type for '+field.name+'.';
+      if (has(field,'default') && !validAvroValue(Array.isArray(field.type) ? field.type[0] : field.type,field.default)) {
+        return 'Default value does not match the reader type for '+field.name+'.';
+      }
+    }
+    return '';
+  }
+  return validJsonSchemaNode(schema) ? '' : 'JSON Schema contains a malformed type, property, required list, or items definition.';
+}
+function validAvroType(type) {
+  if (typeof type === 'string') return ['null','boolean','int','long','float','double','bytes','string'].includes(type);
+  if (Array.isArray(type)) return type.length>0 && type.every(validAvroType);
+  if (!isRecord(type)) return false;
+  if (type.type === 'enum') return typeof type.name === 'string' && Array.isArray(type.symbols) && type.symbols.length>0 &&
+    type.symbols.every(symbol => /^[A-Za-z_][A-Za-z0-9_]*$/.test(symbol)) && new Set(type.symbols).size===type.symbols.length;
+  if (type.type === 'record') return !validateSchema('AVRO',type);
+  if (type.type === 'array') return validAvroType(type.items);
+  if (type.type === 'map') return validAvroType(type.values);
+  return typeof type.type === 'string' && validAvroType(type.type);
+}
+function validJsonSchemaNode(schema) {
+  if (typeof schema === 'boolean') return true;
+  if (!isRecord(schema)) return false;
+  if (schema.type && ![schema.type].flat().every(type => ['object','array','string','number','integer','boolean','null'].includes(type))) return false;
+  if (has(schema,'required') && (!Array.isArray(schema.required) || !schema.required.every(name => typeof name === 'string'))) return false;
+  if (has(schema,'properties') && (!isRecord(schema.properties) || !Object.values(schema.properties).every(validJsonSchemaNode))) return false;
+  if (has(schema,'enum') && (!Array.isArray(schema.enum) || !schema.enum.length)) return false;
+  return !has(schema,'items') || validJsonSchemaNode(schema.items);
+}
+function fieldsOf(type,schema) {
+  if (type === 'AVRO') return schema.fields;
+  return Object.entries(schema.properties ?? {}).map(([name,type]) =>
+    ({name,type,...(!(schema.required ?? []).includes(name) ? {default:null} : {})}));
+}
+function compatibility(previous, candidate, mode) {
+  if (!previous || mode === 'NONE') return '';
+  const backward = mode === 'BACKWARD' || mode === 'FULL';
+  const forward = mode === 'FORWARD' || mode === 'FULL';
+  const before = new Map(fieldsOf(previous.type,previous.schema).map(field => [field.name,field]));
+  const after = new Map(fieldsOf(previous.type,candidate).map(field => [field.name,field]));
+  for (const [name,field] of after) {
+    if (!before.has(name) && backward && !has(field,'default')) return 'New readers require a default for the added field '+name+'.';
+    if (!before.has(name)) continue;
+    const old=before.get(name).type;
+    if (equalType(old,field.type)) continue;
+    if (isRecord(old) && old.type === 'enum' && isRecord(field.type) && field.type.type === 'enum' && old.name === field.type.name) {
+      if (backward && old.symbols.some(symbol => !field.type.symbols.includes(symbol))) return 'New readers cannot decode a removed symbol in '+name+'.';
+      if (forward && field.type.symbols.some(symbol => !old.symbols.includes(symbol))) return 'Old readers cannot decode an added symbol in '+name+'.';
+    } else {
+      return 'The field type changed for '+name+'.';
+    }
+  }
+  for (const [name,field] of before) {
+    if (!after.has(name) && forward && !has(field,'default')) return 'Old readers require a default for the removed field '+name+'.';
+  }
+  return '';
+}
+function messageIssue(source,topic,principal,key,value,headers,acks) {
+  if (!authorized(source,principal,'TOPIC',topic.name,'WRITE')) return ['auth','TOPIC_AUTHORIZATION_FAILED'];
+  const part=topic.partitionsData[choosePartition(topic,key)];
+  if (acks === 'all' && part.isr.length<topic.minInsyncReplicas) return ['replicas','NOT_ENOUGH_REPLICAS'];
+  if (part.leader === null) return ['replicas','LEADER_NOT_AVAILABLE'];
+  if (byteCount({key,value,headers})>topic.maxMessageBytes) return ['produceError','MESSAGE_TOO_LARGE'];
+  if (topic.schemaValidation) {
+    const valueSchema=schemaFor(source,topic,'value');
+    const keySchema=schemaFor(source,topic,'key');
+    if (valueSchema && !accepts(valueSchema,value) || keySchema && !accepts(keySchema,key)) {
+      return ['serialization','Serialization error'];
+    }
+  }
+  return null;
+}
+function matchesFilter(query,value) {
+  return !query.field || isRecord(value) && has(value,query.field) && String(value[query.field])===query.value;
+}
+function copyToStream(source,stream,record) {
+  const topic=topicNamed(stream.topic,source);
+  if (topic && matchesFilter(stream,record.value) && topic.partitionsData[choosePartition(topic,record.key)].leader !== null) {
+    appendRecord(source,topic,record.key,record.value,record.headers,record.timestamp);
+  }
+}
+function produce(source,topic,principal,key,value,headers,acks='all',origin='manual') {
+  const issue=messageIssue(source,topic,principal,key,value,headers,acks);
+  if (issue) return {issue};
+  const result=appendRecord(source,topic,key,value,headers);
+  source.produced++;
+  if (topic.name === CELEBRATION) {
+    source.routes.push({partition:result.partition,offset:result.message.offset,value,origin,status:'queued',timestamp:Date.now()});
+    if (source.routes.length>120) source.routes.shift();
+    for (const stream of source.streams) copyToStream(source,stream,result.message);
+  }
+  return result;
+}
+function logEvent(source,code,summary='',severity='') {
+  source.log.push({time:Date.now(),code,summary,severity});
+  if (source.log.length>350) source.log.shift();
+}
+function retentionSweep(source, now) {
+  let removed=0;
+  for (const topic of source.topics) {
+    for (const part of topic.partitionsData) {
+      let drop=0;
+      if (topic.cleanupPolicy === 'delete' && topic.retentionMs >= 0) {
+        while (drop<part.messages.length && part.messages[drop].timestamp < now-topic.retentionMs) drop++;
+      }
+      if (drop) { part.messages.splice(0,drop); removed+=drop; }
+      if (topic.cleanupPolicy === 'compact' && part.messages.length>1) {
+        const newer=new Set();
+        const compacted=[];
+        for (let i=part.messages.length-1;i>=0;i--) {
+          const message=part.messages[i];
+          if (message.key && newer.has(message.key)) { removed++; continue; }
+          if (message.key) newer.add(message.key);
+          compacted.push(message);
+        }
+        part.messages=compacted.reverse();
+      }
+      if (topic.name === CELEBRATION) {
+        for (const route of source.routes) {
+          if (route.status === 'queued' && route.partition === part.id && route.offset < firstOffset(part)) route.status='expired';
+        }
+      }
+    }
+  }
+  if (removed) logEvent(source,'RETENTION',removed+' records removed');
+}
+function drain(source) {
+  const topic=dataTopic(source), group=source.group;
+  if (!topic || group.state !== 'Stable') return 0;
+  const failure=consumerError(source);
+  if (failure) {
+    stopConsumer(source,failure);
+    automatic('auth',failure,'warn','AUTHORIZATION_FAILED');
+    return 0;
+  }
+  const valueSchema=topic.schemaValidation ? schemaFor(source,topic,'value') : null;
+  let read=0;
+  for (let i=0;i<group.speed;i++) {
+    let next;
+    for (let j=0;j<topic.partitions;j++) {
+      const part=topic.partitionsData[group.cursor++%topic.partitions];
+      if (part.leader === null) continue;
+      const committed=group.committedOffsets[offsetKey(topic,part)] ?? firstOffset(part);
+      if (committed<firstOffset(part)) group.committedOffsets[offsetKey(topic,part)]=firstOffset(part);
+      const message=part.messages.find(item => item.offset >= committed);
+      if (message) { next={part,message}; break; }
+      if (committed<part.nextOffset) group.committedOffsets[offsetKey(topic,part)]=part.nextOffset;
+    }
+    if (!next) break;
+    const {part,message}=next;
+    if (valueSchema && !accepts(valueSchema,message.value)) {
+      if (group.lastError !== 'Deserialization error') automatic('deserialization','Deserialization error','bad','DESERIALIZATION_ERROR');
+      group.lastError='Deserialization error';
+      break;
+    }
+    group.lastError='';
+    group.committedOffsets[offsetKey(topic,part)]=message.offset+1;
+    topic.bytesOut+=message.bytes;
+    source.brokers.find(b => b.id === part.leader).bytesOut+=message.bytes;
+    const route=source.routes.find(item => item.partition===part.id && item.offset===message.offset);
+    if (route) {
+      route.status='delivered';
+      route.deliveredAt=Date.now();
+      if (source.recentDelivery?.value?.eventType !== 'JACKPOT' || message.value?.eventType === 'JACKPOT') source.recentDelivery=route;
+      if (message.value?.eventType === 'JACKPOT') logEvent(source,'MULESOFT_HANDOFF','event='+(message.value.eventId ?? 'LAB')+' QSC=BGM FWI=SIGNAGE','good');
+    }
+    read++;
+  }
+  return read;
+}
+function runConnectors(source) {
+  let generated=0;
+  for (const connector of source.connectors) {
+    if (connector.status !== 'RUNNING') continue;
+    const topic=topicNamed(connector.config.topic,source);
+    if (!topic) continue;
+    if (connector.type === 'sink') {
+      for (const part of topic.partitionsData) {
+        if (part.leader === null) continue;
+        const key=offsetKey(topic,part);
+        const offset=connector.sinkCursor[key] ?? firstOffset(part);
+        const delivered=part.messages.filter(message => message.offset>=offset);
+        for (const message of delivered) {
+          connector.processed++;
+          topic.bytesOut+=message.bytes;
+          source.brokers.find(broker => broker.id === part.leader).bytesOut+=message.bytes;
+        }
+        connector.sinkCursor[key]=part.nextOffset;
+      }
+      continue;
+    }
+    if (!source.traffic || source.clock<connector.pollAt) continue;
+    connector.pollAt=source.clock+connector.config.poll;
+    const count=connector.name === 'jdbc-source-mdh-celebration' ? 1+Math.floor(source.clock/1000)%5 : 1;
+    for (let i=0;i<count;i++) {
+      const index=++source.sequence;
+      const result=produce(source,topic,MDH,'PAT-'+String(index%30+1).padStart(3,'0'),demoValue(index),[{key:'source',value:'MDH-LAB'}],'all','connector');
+      if (result.issue) {
+        const [guide,error]=result.issue;
+        if (connector.lastError !== error) automatic(guide,error,'bad',error.replaceAll(' ','_').toUpperCase());
+        connector.lastError=error;
+        break;
+      }
+      connector.lastError='';
+      generated++;
+      connector.processed++;
+    }
+  }
+  return generated;
+}
+
+try {
+  const raw = localStorage.getItem(STORAGE);
+  const saved = raw ? JSON.parse(raw) : null;
+  state = saved?.version === 1 && saved.production?.topics && saved.uat?.topics ? saved : makeState();
+} catch {
+  storageMessage='Browser storage is unavailable. This session can still run.';
+  state=makeState();
+}
+lab = state.env === 'mgm-prd' ? state.production : state.uat;
+
+const glossary = {
+  'Broker':['A Kafka server that stores and serves partitions. A broker may lead some partitions and follow others.','Kafka 伺服器，儲存及提供分割區資料。可以同時擔任部分分割區的主副本及其他分割區的追隨副本。'],
+  'Cluster':['A set of brokers that share responsibility for a Kafka workload.','一組共同承擔 Kafka 工作的 broker。'],
+  'Environment':['A logical boundary for separate clusters, credentials and workloads, such as production and UAT.','區隔叢集、憑證和工作負載的邏輯範圍，例如正式與驗收環境。'],
+  'Topic':['A named, partitioned log that producers write to and consumers read from.','有名稱的分割日誌，讓生產者寫入而消費者讀取。'],
+  'Partition':['An ordered shard of a topic. Offsets are unique within each partition.','主題內有順序的分片。位移只在同一分割區內唯一。'],
+  'Offset':['A record position within a partition. A committed offset is the next position to read.','紀錄在分割區內的位置。已提交位移代表下次讀取的位置。'],
+  'Replica':['A broker’s copy of a partition. Replication factor counts the leader and followers together.','分割區在 broker 上的副本。複寫因子合計主副本和追隨副本。'],
+  'Leader':['The replica that serves partition reads and writes in this lab. An eligible in-sync replica can take over.','本實驗中處理分割區讀寫的副本。符合資格的同步副本可接任。'],
+  'ISR':['In-sync replicas. A set of eligible replicas that are sufficiently caught up with the leader.','同步副本集合，包含已充分追上主副本的合格副本。'],
+  'Producer':['An application that appends records to topic partitions, optionally with keys and headers.','將紀錄附加到主題分割區的程式，可附上鍵值和標頭。'],
+  'Consumer':['An application that reads topic records and tracks their position.','讀取主題紀錄並追蹤讀取位置的程式。'],
+  'Consumer group':['Consumers sharing a group ID divide partitions and maintain committed offsets as a group.','共用群組識別碼的消費者分配分割區，並以群組為單位維持已提交位移。'],
+  'Lag':['The distance from a group’s committed offset to the partition’s next offset.','群組已提交位移到分割區下一個位移的距離。'],
+  'Commit':['Record the next offset for a consumer group. Processing before commit can result in replay after a failure.','記錄消費群組下次應讀取的位移。若處理後、提交前失敗，可能重讀。'],
+  'Rebalance':['Reassign partitions when group membership or subscribed partitions change.','群組成員或訂閱分割區發生變化時重新分配讀取責任。'],
+  'Retention':['A policy for discarding old data. This lab also caps each partition at 500 records.','清除舊資料的政策。本實驗每個分割區也以 500 則紀錄為上限。'],
+  'Compaction':['Keeps the latest value for each key while preserving original offsets.','保留各鍵值的最新內容，並保留原有位移。'],
+  'Schema Registry':['A catalog of versioned record schemas with compatibility checks.','管理紀錄結構版本並執行相容性檢查的服務。'],
+  'Subject':['The name that groups schema versions, often a topic followed by -value or -key.','結構版本的名稱分組，常以主題名稱加上 -value 或 -key。'],
+  'Compatibility':['The rules deciding whether new readers can read old data, old readers can read new data, or both.','判定新讀取程式能否讀取舊資料、舊讀取程式能否讀取新資料，或兩者皆可的規則。'],
+  'Serializer':['Encodes application values into bytes before a produce. A deserializer decodes them on read.','發佈前將應用程式的值編碼為位元組。反序列化器在讀取時解碼。'],
+  'Connector':['A Kafka Connect integration using a plugin, configuration and one or more running tasks.','Kafka Connect 的整合元件，由外掛、設定及一或多個執行任務組成。'],
+  'Source':['A connector that brings external data into Kafka.','把外部資料帶入 Kafka 的連接器。'],
+  'Sink':['A connector that sends Kafka data to an external system.','把 Kafka 資料送往外部系統的連接器。'],
+  'Task':['A unit of work that runs part of a connector’s transfer.','執行部分連接器傳輸工作的單位。'],
+  'ksqlDB':['A SQL-based stream processor for Kafka data. This lab interprets a small set of example queries.','用 SQL 處理 Kafka 串流資料的工具。本實驗只解讀少量範例查詢。'],
+  'Flink':['A stream-processing engine with SQL support for filtering, aggregating and routing live events.','支援 SQL 的串流處理引擎，可篩選、彙總及路由即時事件。'],
+  'Stream':['A continuing flow of events that can be queried and transformed as records arrive.','持續流動的事件，可在紀錄到達時查詢及轉換。'],
+  'ACL':['An access control list entry granting or denying an operation on a resource for a principal. DENY takes precedence in this lab.','授權或拒絕身分對資源執行操作的存取控制項目。本實驗中 DENY 優先。'],
+  'Principal':['The authenticated identity whose permissions a broker evaluates.','broker 在判定權限時會檢查的驗證身分。'],
+  'Service account':['An application identity for a service, such as the simulated MuleSoft consumer.','供服務使用的應用程式身分，例如模擬的 MuleSoft 消費者。'],
+  'API key':['An identifier paired with a secret for authenticating a client. This app issues fake credentials only.','與密鑰配對、供用戶端驗證的識別碼。本實驗只核發虛構憑證。'],
+  'Bootstrap server':['The initial address a client contacts to discover cluster brokers.','用戶端用來初始連線並探索叢集 broker 的位址。'],
+  'SASL_SSL':['Kafka protocol using SASL authentication over a TLS-encrypted connection.','在 TLS 加密連線上使用 SASL 進行身分驗證的 Kafka 通訊協定。'],
+  'DLQ (Dead Letter Queue)':['A topic for failed records that need inspection or reprocessing. The demo DLQ is pre-created.','儲存需檢查或重處理的失敗紀錄的主題。本實驗已預先建立 DLQ。'],
+  'acks':['A producer setting for acknowledgment. With all, the write is rejected when ISR falls below min.insync.replicas.','生產者的確認設定。選擇 all 時，若 ISR 低於 min.insync.replicas，寫入會遭拒。']
+};
+const guideText = {
+  environments:['Environment',
+    'Choose a workspace for the lab. Each environment has its own cluster and records.',
+    'Production and UAT are independent logical groupings. A cluster is a group of brokers serving the topics in that environment.',
+    'The two clusters share fixture names but maintain separate logs, offsets, ACLs, and lesson state.',
+    '選擇實驗環境。每個環境有自己的叢集和紀錄。','正式與驗收是獨立的邏輯群組。叢集由共同提供主題服務的 broker 組成。','兩個叢集使用相同範例名稱，但日誌、位移、ACL 和課程進度獨立。'],
+  overview:['Cluster',
+    'This is your cluster health check. Traffic and lag move as records are written and read.',
+    'Watch broker availability and under-replicated partitions before comparing production and consumption. Rising lag means the group is falling behind.',
+    'Throughput is measured from record bytes per sampling interval. Consumer lag sums log-end minus committed-next offsets.',
+    '這裡可查看叢集健康。讀寫紀錄時，流量和積壓會變化。','比較讀寫流量前，先看 broker 可用率和複寫不足的分割區。積壓上升代表消費群組落後。','流量以每次採樣的紀錄位元組衡量。積壓為各分割區日誌末端位移減去已提交讀取位置的總和。'],
+  brokers:['Broker','Brokers hold copies of topic partitions. Fail one to see which broker takes over.','A broker may lead some partitions and replicate others. Losing one of three leaves two synchronized copies for the demo topics.','Leader election uses an online ISR. Replication factor stays configured when ISR shrinks.',
+    'Broker 保存主題分割區的副本。讓一台離線，觀察接任的 broker。','Broker 可以主導部分分割區並複寫其他分割區。三台失去一台時，範例主題仍有兩個同步副本。','選舉從上線的 ISR 副本中選出主副本。ISR 變小時，設定的複寫因子不變。'],
+  topics:['Topic','A topic is a named place to write and read events. Open one to see its partitions and stored messages.','Kafka splits a topic into ordered partitions. Replication and retention are configured per topic.','Topic configuration governs log topology, replica requirements and cleanup. Offsets belong to individual partitions.',
+    '主題是讀寫事件的命名位置。開啟主題可查看分割區及已儲存訊息。','Kafka 把主題分成有序的分割區。複寫和保留期限按主題設定。','主題設定控制日誌結構、複寫要求與清理方式。每個分割區都有自己的位移。'],
+  topicChange:['Retention','The topic settings were applied. Retention controls how long old records can remain.','Time retention removes old records under delete policy. Compaction keeps the latest value per key. Neither reuses offsets.','Increasing partitions can change hash-to-partition mappings. This lab keeps replica placement fixed after creation and sweeps retained records locally.',
+    '已套用主題設定。保留期限決定舊紀錄能保存多久。','刪除政策按時間清理舊紀錄。壓縮政策保留各鍵的最新值。已使用的位移不會重用。','增加分割區會改變雜湊分配。本實驗建立後固定副本配置，並在本機清理過期紀錄。'],
+  messages:['Offset','Open a message to inspect its full value, headers and position.','Partition and offset identify a record. Jump filters start at the requested offset or timestamp within the selected partition(s).','Filter results expose stored offsets only. Retention and compaction may leave gaps while the log end remains monotonic.',
+    '開啟訊息可查看完整內容、標頭和位置。','分割區與位移共同識別紀錄。跳轉篩選會從選定分割區的指定位移或時間開始。','篩選僅展示仍保存的位移。清理可能留下空缺，日誌末端仍只會遞增。'],
+  keyed:['Producer','This key was hashed to choose a partition. The same key goes to the same partition while the partition count stays fixed.','UTF-8 FNV-1a modulo partition count chose the partition. The next offset was allocated there, so records of this key share partition order.','The lab uses unsigned 32-bit FNV-1a. Standard Kafka clients may use a different partitioner. Ordering is scoped to a partition and assumes stable partitioning.',
+    '系統把鍵做雜湊來選擇分割區。分割區數量不變時，同一鍵會到同一分割區。','將 UTF-8 FNV-1a 的結果對分割區數取餘數。新紀錄取得該處的下一個位移，同鍵因而共享分割區順序。','本實驗用無號 32 位元 FNV-1a。Kafka 用戶端可能採用其他分割器。順序限於單一分割區，且取決於分配方式的穩定性。'],
+  unkeyed:['Partition','The message had no key, so this lab sent it to the next partition in rotation.','Round-robin alternates partitions. A sticky producer keeps a batch on one partition before choosing another.','Unkeyed routing advances a per-topic round-robin cursor. The lab assigns offsets independently of that cursor.',
+    '訊息沒有鍵值，本實驗按循環順序送往下一個分割區。','輪詢交替使用各分割區。黏性分配會先寫完某一分割區的批次再換。','無鍵訊息推進主題自己的循環指標。分割區位移獨立於該指標。'],
+  produceError:['Producer','The record was rejected. Correct the value or settings and try again.','A rejected produce does not consume an offset. Check JSON, message size and headers.','The local producer checks the UTF-8 envelope size and configured max.message.bytes before appending.',
+    '紀錄遭拒。請修正內容或設定後再試。','發佈遭拒時不會占用位移。檢查 JSON、訊息大小和標頭。','本地生產者先檢查 UTF-8 訊息封裝大小及 max.message.bytes，再附加紀錄。'],
+  partitions:['ISR','Each partition has a leader and copies called replicas. ISR lists the synchronized copies.','Compare replicas with ISR after a failure. A smaller ISR means some replicas are not caught up.','Start offset is the first retained record. End offset is the next append position. Leader changes only elect an online replica.',
+    '每個分割區有主副本和其他複寫副本。ISR 列出同步的副本。','故障後可比較複寫名單與 ISR。ISR 變短代表部分副本沒有同步。','起始位移為第一則保留紀錄。末端位移為下一次附加的位置。新主副本必須上線。'],
+  brokerDown:['Replica','One broker stopped. Its partitions chose other leaders and they can still accept writes with two healthy copies.','Detection: Brokers and Partitions show Offline and a shorter ISR. Work around by keeping healthy brokers online. Recover the failed broker and confirm URP returns to zero.','With RF=3 and min.insync.replicas=2, an acks=all write can still succeed at ISR=2. Restore broker health before another failure reduces ISR.',
+    '一台 broker 已停止。分割區切換主副本，仍可透過兩個健康副本接收寫入。','偵測：Brokers 顯示 Offline，Partitions 的 ISR 變短。暫時保持其餘 broker 上線。恢復故障 broker 後確認複寫不足歸零。','RF=3 且 min.insync.replicas=2 時，ISR=2 可接受 acks=all 寫入。第二次故障之前應先恢復 broker。'],
+  replicas:['acks','There are too few synchronized copies to safely store this event. Music and signage will receive no trigger for it.','Detection: Topics shows NOT_ENOUGH_REPLICAS. Work around by pausing writes or retrying after failover. Recover a broker, check ISR, and retry the same event.','acks=all enforces min.insync.replicas at append time. A rejected write does not allocate an offset. Restore sufficient ISR rather than reducing durability.',
+    '同步副本不足，無法安全保存事件。這次事件不會觸發音樂或看板。','偵測：Topics 顯示 NOT_ENOUGH_REPLICAS。暫停寫入或等待故障切換後重試。恢復一台 broker，確認 ISR 後再送同一事件。','附加紀錄時，acks=all 會執行 min.insync.replicas 檢查。遭拒不會占用位移。請恢復足夠的 ISR，維持耐久性。'],
+  recovered:['Broker','The broker is back online. Check for fewer under-replicated partitions.','The lab rejoins its assigned replicas to ISR immediately. A healthy current leader stays in place.','Real recovery can require replica catch-up. Verify ISR and URP, then reattempt any acks=all writes rejected during degraded availability.',
+    'Broker 已恢復上線。查看複寫不足的分割區是否下降。','實驗中，恢復的副本立即回到 ISR。健康的現任主副本維持不變。','真實恢復可能要等副本追上。確認 ISR 和複寫不足指標，再重試降級期間被拒的 acks=all 寫入。'],
+  consumers:['Consumer group','MuleSoft reads records as a consumer group. Lag grows when it reads more slowly than records arrive.','Lag = latest offset + 1 − committed next offset. A growing queue can delay a music announcement or signage update.','The chart sums per-partition lag. Processing before committing gives at-least-once behavior, so retried events need idempotent handling downstream.',
+    'MuleSoft 以消費群組讀取紀錄。讀取比寫入慢，積壓就會增加。','積壓＝最新位移＋1−已提交的下一讀取位移。積壓上升可延遲音樂或看板更新。','圖表加總各分割區積壓。先處理再提交可達到至少一次投遞，因此下游應具備冪等處理。'],
+  stopped:['Lag','The consumer has stopped. New events wait in Kafka so music and signage can be late.','Detection: the group is Empty and lag grows with traffic. Work around by slowing the source if needed. Start the consumer and check lag returns toward zero.','The committed next offsets are retained across stop and start. A restarted group drains outstanding events from its committed positions.',
+    '消費者已停止。新事件在 Kafka 排隊，音樂或看板可能延遲。','偵測：群組為 Empty，有流量時積壓會增加。必要時減慢來源。重新啟動消費者並確認積壓趨近零。','停止再啟動期間會保留下一讀取位移。重新啟動的群組從已提交位置處理尚未讀取的事件。'],
+  rebalance:['Rebalance','The group is changing which member reads each partition. Watch the assignment table.','The demo pauses consumption for three seconds during rebalance, then allocates partitions across current members.','A topic partition is assigned to at most one member within this group. Group offsets persist when assignments change.',
+    '群組正在調整各分割區的讀取成員。請觀察分配表。','重新平衡時，範例會暫停讀取三秒，然後把分割區重新分配給目前的成員。','同一群組內的分割區最多分配給一名成員。成員分配改變時會保留群組位移。'],
+  commit:['Commit','Offsets mark where the group resumes reading. Stop the group before changing them.','Earliest starts at the first retained record. Latest starts at the log end. A time reset selects the first retained record at or after that time.','Offsets reset per partition and clamp to retained start and log end. Kafka blocks reset while the group has active members.',
+    '位移標記群組下次讀取的位置。變更前請先停止群組。','Earliest 從第一則保留紀錄開始。Latest 從日誌末端開始。按時間重設會挑選該時間或之後的第一則紀錄。','重設按分割區執行，位置限制在保留起點與日誌末端之間。有活躍成員時 Kafka 會拒絕重設。'],
+  schemas:['Schema Registry','Schemas say which fields a record has and what each field can contain. Open a subject to see its versions.','A subject holds versions of a key or value schema. Compatibility helps producers and consumers upgrade independently.','Select a mode and validate the candidate against the latest registered schema. This lab implements the listed Avro cases and a basic JSON Schema subset.',
+    '結構描述定義紀錄的欄位及其內容類型。開啟 Subject 可查看各版本。','同一 Subject 保存鍵或值的結構版本。相容性讓生產者與消費者可以各自升級。','選取模式後，候選結構會與最新登記版本比較。本實驗實作指定的 Avro 情況與基本 JSON Schema 子集。'],
+  schemaPass:['Compatibility','The schema passed the selected compatibility rules. Save it to register the next version.','A default lets a new reader supply a value that did not exist in older records. Forward compatibility checks what an old reader can decode.','BACKWARD evaluates new reader versus old writer. FORWARD reverses the roles. FULL requires both directions. The lab uses the specified change matrix.',
+    '結構已通過所選的相容性規則。儲存便可登記下一版。','預設值讓新讀取程式補上舊紀錄沒有的值。向前相容則測試舊讀取程式能解碼什麼。','BACKWARD 檢查新讀取程式對舊寫入資料。FORWARD 反向檢查。FULL 要求兩個方向皆通過。本實驗採用指定的變更矩陣。'],
+  schemaFail:['Compatibility','This change could break a reader. Read the validation error and adjust the field before saving.','BACKWARD protects new readers reading old records. FORWARD protects old readers reading new records. FULL rejects a break in either direction.','Review required reader fields, type changes and enum symbols. A failed compatibility check leaves the previous version active.',
+    '這項變更可能讓讀取程式失敗。請先閱讀錯誤並修正欄位。','BACKWARD 保護讀取舊紀錄的新程式。FORWARD 保護讀取新紀錄的舊程式。FULL 拒絕任一方向不相容。','檢查讀取端必填欄位、類型變更和列舉符號。相容性失敗時，原有版本仍然有效。'],
+  serialization:['Serializer','This value does not match the active schema. Kafka kept the existing records and rejected this one.','Detection: the producer shows Serialization error. Work around with a known valid payload. Restore the compatible schema or fix the producer and retry.','The lab validates against the topic’s latest linked schemas only when enabled. A rejected record never receives an offset.',
+    '內容不符合啟用的結構。Kafka 保留原有紀錄並拒絕這一筆。','偵測：發佈表單顯示 Serialization error。可暫用已知正確的內容。修正生產者或恢復相容結構，再重試。','啟用驗證時，實驗依主題最新連結的結構檢查。遭拒的紀錄不會取得位移。'],
+  deserialization:['Serializer','The consumer could not read a retained record using the latest schema. Its offset did not advance.','Detection: Consumers shows Deserialization error. Work around by stopping ingestion and reviewing the incompatible record. Restore a compatible schema to resume reading.',
+    'Restore a compatible reader or isolate the failing record with a deliberate offset change after stopping. Monitor lag before resuming delivery.',
+    '消費者無法以最新結構讀取已保留的紀錄，因此未推進位移。','偵測：Consumers 顯示 Deserialization error。暫停輸入並檢查不相容紀錄。恢復相容的結構即可繼續讀取。','恢復相容的讀取端，或停用群組後按需要調整位移，隔離失敗紀錄。恢復傳送前檢查積壓。'],
+  connect:['Connector','Sources bring data into Kafka. Sinks send Kafka records to another system.','Kafka Connect runs integration plugins as tasks. The simulated MuleSoft ESB reads as a consumer group.','The JDBC source polls simulated MDH rows. The audit HTTP sink consumes independently from the MuleSoft group, with its own cursor.',
+    '來源連接器把資料送進 Kafka。匯出連接器把 Kafka 紀錄送到別的系統。','Kafka Connect 讓整合外掛以任務執行。模擬的 MuleSoft ESB 透過消費群組讀取。','JDBC 來源輪詢模擬 MDH 資料。稽核 HTTP 匯出使用自己的讀取位置，獨立於 MuleSoft 群組。'],
+  connectorFail:['Task','The source cannot reach its database. New MDH events stop reaching Kafka.','Detection: Connect shows FAILED and the task trace. Work around by retaining events upstream. Fix the connection and restart to recover.','A failed source task pauses polling. This lab clears the injected fault separately so Restart can transition the task back to RUNNING.',
+    '來源無法連接資料庫。新的 MDH 事件暫停進入 Kafka。','偵測：Connect 顯示 FAILED 及任務追蹤。先在上游保留事件。修復連線後重新啟動。','來源任務失敗時會暫停輪詢。本實驗可先解除注入的故障，再以 Restart 把任務恢復至 RUNNING。'],
+  sql:['Stream','Use SQL to view live events, filter them, count them by zone or write matches to a new topic.','SELECT shows a streaming result. CREATE STREAM AS SELECT materializes matching events in a new Kafka topic.','The lab parses a restricted SELECT, equality WHERE and one-minute tumbling GROUP BY. Real ksqlDB and Flink have different SQL dialects.',
+    '用 SQL 查看即時事件、篩選、按區域統計，或把符合條件的事件寫入新主題。','SELECT 顯示串流結果。CREATE STREAM AS SELECT 會把相符事件寫入新 Kafka 主題。','本實驗解析有限的 SELECT、相等條件 WHERE 和一分鐘固定視窗 GROUP BY。ksqlDB 和 Flink 的實際語法有差異。'],
+  security:['ACL','Service accounts need permission to read or write a topic. Use the ACL list to see who can do what.','MuleSoft needs READ on both the celebration topic and its group. API keys identify the application, and ACLs authorize actions.','Literal ACLs match one name, and prefixed rules match a namespace. A matching DENY takes precedence over ALLOW.',
+    '服務帳戶需要權限才能讀寫主題。可用 ACL 檢查各身分能執行的操作。','MuleSoft 需要對慶祝活動主題和群組都有 READ。API 金鑰用來識別程式，ACL 決定可執行的操作。','LITERAL 比對單一名稱，PREFIXED 比對名稱前綴。符合的 DENY 優先於 ALLOW。'],
+  auth:['ACL','Permission is missing. Events cannot pass this step until the correct account has access.','Detection: the producer or group shows an authorization error. Work around by holding events. Restore the required topic or group ACL and retry.','Check effective permissions for the selected principal, including matching DENY rules. MuleSoft requires topic READ and group READ before consumption.',
+    '缺少權限。對應帳戶獲得授權之前，事件無法經過這一環。','偵測：生產者或消費群組顯示授權錯誤。暫時保留事件，恢復所需主題或群組 ACL 後重試。','檢查所選身分的實際權限，包含符合的 DENY。MuleSoft 讀取前需要主題和群組的 READ。'],
+  api:['API key','The new example secret is shown once. You can still view the masked key later.','An API key authenticates a service account. ACLs attached to that account control its actions.','The lab persists a masked key identifier and scope only. No secret is saved or sent to a broker.',
+    '範例密鑰僅顯示一次。之後仍可查看遮罩的金鑰。','API 金鑰驗證服務帳戶的身分，帳戶的 ACL 控制可執行的操作。','本實驗只保存遮罩後的識別碼和範圍。密鑰不會存入資料或傳送至 broker。'],
+  settings:['Bootstrap server','These sample settings show how a Kafka client would find the brokers and connect.','A client bootstraps with an initial endpoint. Broker defaults apply when topic settings do not override them.','The fake bootstrap endpoint uses SASL_SSL as an example protocol. All configuration values are local reference data.',
+    '範例設定說明 Kafka 用戶端如何尋找並連接 broker。','用戶端透過初始端點探索叢集。沒有主題覆寫時才套用 broker 預設值。','虛構的初始端點以 SASL_SSL 為協定範例。全部設定值均為本機參考資料。'],
+  disk:['Retention','A simulated broker is nearly full. Some older records were cleared early in this scenario.','Detection: Brokers shows a disk warning and start offsets move. Reduce retention or free space. Recover the broker and confirm the warning clears.','Emergency eviction is an explicit lab fault. Real Kafka disk pressure can fail log directories and requires capacity or retention remediation.',
+    '模擬 broker 的磁碟接近滿載。此情境會提早清掉部分舊紀錄。','偵測：Brokers 顯示磁碟警告，起始位移推進。縮短保留期限或釋出空間，再確認恢復後警告消失。','緊急清除為本實驗明確注入的故障。實際 Kafka 磁碟壓力可能造成日誌目錄故障，需處理容量或保留設定。'],
+  integration:['Consumer group','Follow an event from the MDH source into Kafka, through the MuleSoft consumer, then to music and signage.','A queued event waits at Confluent while the consumer is stopped or behind. The hand-off happens when the group reads the record.','The diagram visualizes a local committed-read path. QSC and FWI are simulated outputs and no calls are made.',
+    '跟隨事件從 MDH 進入 Kafka，再經 MuleSoft 消費者前往音樂與看板。','消費者停止或落後時，事件在 Confluent 排隊。群組讀取紀錄後完成交接。','圖示呈現本機的讀取和位移提交流程。QSC 和 FWI 是模擬輸出，不會呼叫任何外部系統。'],
+  traffic:['Producer','The simulator can generate celebration events from the sample JDBC source.','An active source writes one to five celebration events per second. Compare production, consumption and consumer lag.','The demo maps source polling to a local clock. Traffic ceases when the source is paused or the browser tab is hidden.',
+    '模擬器可由範例 JDBC 來源產生慶祝事件。','運作中的來源每秒寫入一至五筆。可比較發佈、消費和群組積壓。','範例用本地時鐘模擬來源輪詢。來源暫停或瀏覽器分頁隱藏時停止流量。'],
+  lessons:['Cluster','Choose a lesson and follow the highlighted controls. The simulator checks what you do as you go.','Lessons auto-check the simulator state and relevant actions. A skipped step is recorded in the result.','The lesson tracker evaluates actual state transitions and record metadata. You can replay a lesson on the current lab or reset the lab.',
+    '選取課程並依循突顯的控制項。模擬器會自動檢查你的操作。','課程會自動檢查模擬狀態及相關操作。跳過的步驟會在結果顯示。','課程根據實際狀態變更與紀錄中繼資料檢查。可重玩目前實驗或先重設實驗。'],
+  ui:['Topic','Your selection was applied. Follow the next step to continue exploring the current screen.','The Event Log records your action in order. The lab keeps screen controls separate from the simulated cluster data.','Navigation and display changes record a UI event. Browser-only state persists where local storage is available.',
+    '已套用選擇。依下一步繼續探索目前畫面。','事件日誌依序記錄你的操作。顯示控制和模擬叢集資料分開。','導覽和顯示變化會記錄介面事件。瀏覽器支援本機儲存時會保留實驗狀態。'],
+  invalid:['Topic','Check the marked fields. Correct the errors and submit again.','The lab validates the form before applying changes. The current state is available while you correct the values.','Validation is atomic. Failed validation does not allocate resources, append records or alter cluster settings.',
+    '請檢查標示的欄位，修正後再提交。','實驗先驗證欄位再套用變更。修正時可繼續查看目前狀態。','驗證具原子性。失敗時不配置資源、不新增紀錄，也不變更叢集設定。'],
+  reset:['Cluster','The demo lab was restored. You can start a new lesson or explore the default cluster.',
+    'Both simulated environments are reseeded with their original brokers, topics, connectors and ACLs.',
+    'Reset clears local simulator data, lesson progress, and display preferences with the cfsim_ prefix.',
+    '已恢復範例實驗。可開始新課程或探索預設叢集。','兩個模擬環境均恢復初始 broker、主題、連接器與 ACL。','重設會清除 cfsim_ 前綴的模擬資料、課程進度和顯示偏好。']
+};
+const view = {
+  page:'overview', topic:'', tab:'Overview', subject:'', version:0, group:false, security:'ACLs',
+  internal:false, filters:{}, sorts:{}, messageFilters:{partition:'all',offset:'',time:'',query:''}, messageLimit:50,
+  guideTab:'what', modal:'', modalData:{}, modalOpener:null, sql:null, latestMessage:null, nextFocus:null
+};
+let lastGuide = {key:'overview', summary:'', severity:''};
+let lessonMessage = null;
+let toastUntil = 0;
+
+const tr = (english,chinese) => state.language === 'zh' ? chinese : english;
+function lessonStep(en, zh, test, target) { return {en,zh,test,target}; }
+const lessons = [
+  {title:'Tour the cluster', steps:[
+    lessonStep('Open Overview.','開啟 Overview。',event=>event.page==='overview','nav-overview'),
+    lessonStep('Open Brokers.','開啟 Brokers。',event=>event.page==='brokers','nav-brokers'),
+    lessonStep('Open Topics.','開啟 Topics。',event=>event.page==='topics','nav-topics')]},
+  {title:'Create your first topic',steps:[
+    lessonStep('Open Topics and use + Add topic. Enter lab.test and set Number of partitions to 3.','開啟 Topics 並按 + Add topic。輸入 lab.test，將分割區設為 3。',()=>topicNamed('lab.test')?.partitions===3,()=>view.page==='topics'?'add-topic':'nav-topics')]},
+  {title:'Produce and find a message',steps:[
+    lessonStep('Open the celebration topic, select Messages and produce a message with key PAT-001.','開啟慶祝主題的 Messages，發佈鍵值為 PAT-001 的訊息。',
+      (event,track)=>{
+        if (event.produced?.topic!==CELEBRATION || event.produced.message.key!=='PAT-001') return false;
+        track.partition=event.produced.partition; track.offset=event.produced.message.offset; return true;
+      },()=>celebrationTarget('produce')),
+    lessonStep('Open the produced message row to inspect its value, headers and offset.','開啟剛發佈的訊息列，查看內容、標頭及位移。',
+      (event,track)=>event.read?.topic===CELEBRATION && event.read.partition===track.partition && event.read.offset===track.offset,
+      track=>'message-'+track.partition+'-'+track.offset)]},
+  {title:'Keys and ordering',steps:[
+    lessonStep('Produce five celebration messages using the same key PAT-001.','發佈五筆鍵值相同（PAT-001）的慶祝訊息。',
+      (event,track)=>{ if (event.produced?.topic===CELEBRATION && event.produced.message.key==='PAT-001') track.same=(track.same??0)+1; return track.same>=5; },
+      ()=>celebrationTarget('produce')),
+    lessonStep('Produce five celebration messages with five different keys. Compare their partition numbers.','發佈五筆使用不同鍵值的慶祝訊息，然後比較分割區編號。',
+      (event,track)=>{
+        const key=event.produced?.message.key;
+        track.keys ??= [];
+        if (event.produced?.topic===CELEBRATION && key && key!=='PAT-001' && !track.keys.includes(key)) track.keys.push(key);
+        return track.keys.length>=5;
+      },()=>celebrationTarget('produce'))]},
+  {title:'Consumer lag',steps:[
+    lessonStep('Start the traffic simulator in Overview.','在 Overview 啟動流量模擬器。',()=>lab.traffic,()=>view.page==='overview'?'traffic':'nav-overview'),
+    lessonStep('Open Consumers and stop the MuleSoft consumer.','開啟 Consumers 並停止 MuleSoft 消費者。',()=>!lab.group.running,()=>consumerTarget('consumer-toggle')),
+    lessonStep('Watch Total lag until it exceeds 50.','觀察 Total lag，等待數值超過 50。',()=>totalLag()>50,()=>consumerTarget('lag-metric')),
+    lessonStep('Start the consumer. Wait until total lag drops below 5. Raise consumer speed to drain faster.','啟動消費者。等待總積壓低於 5，可提高消費速度以加快處理。',()=>lab.group.running&&totalLag()<5,()=>consumerTarget(lab.group.running?'lag-metric':'consumer-toggle'))]},
+  {title:'Rebalance',steps:[
+    lessonStep('Open the MuleSoft group, start it if needed, and add a member.','開啟 MuleSoft 群組，必要時啟動，然後新增成員。',(event,track)=>{
+      if (!event.addMember) return false;
+      track.assignment=event.assignment; return true;
+    },()=>consumerTarget(lab.group.running?'add-member':'consumer-toggle')),
+    lessonStep('Wait for Stable, then open the member assignments and compare the new partition layout.','等待 Stable，再開啟成員分配，並比較分割區的新配置。',(event,track)=>
+      lab.group.state==='Stable' && assignmentKey()!==track.assignment && (event.rebalanced&&view.page==='consumers'&&view.group || event.assignmentSeen),()=>consumerTarget('assignments'))]},
+  {title:'Schema evolution',steps:[
+    lessonStep('Open the celebration value subject. Use Evolve schema and validate an added field with a default.','開啟慶祝主題的 value subject，以 Evolve schema 驗證新增帶預設值的欄位。',(event)=>event.schemaPass && event.subject===CELEBRATION+'-value' && event.addedDefault,
+      ()=>schemaTarget('example-pass')),
+    lessonStep('Now validate a new field without a default in BACKWARD mode.','以 BACKWARD 模式驗證不含預設值的新欄位。',(event)=>event.schemaFail && event.subject===CELEBRATION+'-value' && event.addedRequired&&event.mode==='BACKWARD',
+      ()=>schemaTarget('example-fail'))]},
+  {title:'Broker failure',steps:[
+    lessonStep('In Brokers, simulate failure of broker 2.','在 Brokers 模擬 broker 2 故障。',()=>lab.brokers[1].status==='Offline',()=>view.page==='brokers'?'broker-2':'nav-brokers'),
+    lessonStep('Open the celebration topic Partitions tab and inspect its ISR.','開啟慶祝主題的 Partitions，檢視 ISR。',(event)=>event.isr && lab.brokers[1].status==='Offline' && under(dataTopic(lab))>0,
+      ()=>celebrationTarget('tab-partitions')),
+    lessonStep('Recover broker 2 in Brokers. Verify under-replication is zero.','在 Brokers 恢復 broker 2，確認複寫不足歸零。',()=>lab.brokers[1].status==='Online' && urp(lab)===0,()=>view.page==='brokers'?'broker-2':'nav-brokers')]},
+  {title:'Access denied',steps:[
+    lessonStep('In Security, remove the sa-mulesoft READ ACL on the celebration topic.','在 Security 刪除 sa-mulesoft 對慶祝主題的 READ ACL。',()=>!authorized(lab,MULE,'TOPIC',CELEBRATION,'READ'),()=>view.page==='security'?'mule-topic-acl':'nav-security'),
+    lessonStep('Open Consumers and try to start the consumer. Observe the authorization error.','開啟 Consumers 並嘗試啟動消費者，觀察授權錯誤。',(event)=>event.authFailed,()=>consumerTarget('consumer-toggle')),
+    lessonStep('Restore the topic READ permission in Security, then start the consumer again.','在 Security 恢復主題的 READ 權限，之後重新啟動消費者。',()=>authorized(lab,MULE,'TOPIC',CELEBRATION,'READ') && lab.group.running,
+      ()=>authorized(lab,MULE,'TOPIC',CELEBRATION,'READ')?consumerTarget('consumer-toggle'):view.page==='security'?'add-acl':'nav-security')]},
+  {title:'MGM end-to-end',steps:[
+    lessonStep('Turn on Show integration view.','開啟 Show integration view。',()=>state.integration,'integration-toggle'),
+    lessonStep('Produce a JACKPOT event in the celebration topic. The form has a Use JACKPOT sample button.','在慶祝主題發佈 JACKPOT 事件。可用表單的 Use JACKPOT sample。',(event,track)=>{
+      if (event.produced?.topic!==CELEBRATION || event.produced.message.value?.eventType!=='JACKPOT') return false;
+      track.partition=event.produced.partition; track.offset=event.produced.message.offset; return true;
+    },()=>celebrationTarget('produce')),
+    lessonStep('Watch Hand-off to MuleSoft for QSC BGM and FWI Signage. Start the consumer if it is stopped.','觀察 Hand-off to MuleSoft 的 QSC BGM 和 FWI Signage。若消費者已停止，請啟動。',
+      (event,track)=>lab.routes.some(route=>route.partition===track.partition&&route.offset===track.offset&&route.status==='delivered'),
+      ()=>lab.group.running?'handoff':consumerTarget('consumer-toggle'))]}
+];
+const assignmentKey = () => lab.group.members.map(member=>member.assignedPartitions.join(',')).join('|');
+const celebrationTarget = id => view.page!=='topics'?'nav-topics':view.topic!==CELEBRATION?'celebration-topic':view.tab!=='Messages'&&id==='produce'?'tab-messages':
+  id==='produce'&&view.modal==='produce'?'field-key':id;
+const consumerTarget = id => view.page!=='consumers'?'nav-consumers':view.group?id:'group-link';
+const schemaTarget = id => view.page!=='schemas'?'nav-schemas':!view.subject?'celebration-schema':view.modal==='schema-edit'?id:'evolve-schema';
+function checkLesson(event = {}, skip = false) {
+  const progress=lab.lesson;
+  const lesson=lessons[progress.active];
+  if (!lesson) return false;
+  if (!skip && !lesson.steps[progress.step].test(event,progress.tracking)) return false;
+  if (skip) progress.skipped.push(progress.step+1);
+  progress.step++;
+  const summary='lesson='+(progress.active+1)+' step='+progress.step;
+  logEvent(lab,skip?'LESSON_STEP_SKIPPED':'LESSON_STEP_PASSED',summary,skip?'warn':'good');
+  if (progress.step===lesson.steps.length) {
+    const completed=progress.active;
+    progress.results[completed]=progress.skipped.length?'Skipped steps':'Completed';
+    lessonMessage={title:lesson.title,skipped:progress.skipped.length};
+    logEvent(lab,'LESSON_FINISHED',lesson.title+(progress.skipped.length?' · skipped '+progress.skipped.join(', '):''),progress.skipped.length?'warn':'good');
+    progress.active=null;
+    progress.step=0;
+  }
+  return true;
+}
+const defaultNext = {
+  overview:['Start the traffic simulator to see throughput and consumer lag.','啟動流量模擬器，查看讀寫流量和消費積壓。','traffic'],
+  environments:['Choose an environment, then open its cluster.','選擇環境，再開啟其叢集。','env-mgm-prd'],
+  clusters:['Open the cluster to see its overview.','開啟叢集查看總覽。','cluster-link'],
+  brokers:['Simulate broker 2 failure or recover it, then inspect Topics → Partitions.','模擬 broker 2 故障或恢復，再到 Topics → Partitions 查看。','broker-2'],
+  topics:['Open mgm.patron.celebration, then select Messages.','開啟 mgm.patron.celebration，再選 Messages。','celebration-topic'],
+  connect:['Open a connector to inspect its task or launch a new one.','開啟連接器查閱任務，或新增連接器。','add-connector'],
+  sql:['Choose an example and click Run.','選擇範例，然後按 Run。','sql-run'],
+  consumers:['Open the MuleSoft group and compare committed offsets with the log end.','開啟 MuleSoft 群組，把已提交位移與日誌末端比較。','group-link'],
+  schemas:['Open the celebration value subject and select Evolve schema.','開啟慶祝主題的 value subject，並選擇 Evolve schema。','celebration-schema'],
+  security:['Inspect the two MuleSoft READ rules or use Add ACL to grant one.','檢查兩項 MuleSoft READ 規則，或用 Add ACL 授權。','add-acl'],
+  settings:['Compare the broker defaults with the Configuration tab on a topic.','把 broker 預設值與主題 Configuration 的設定比較。','nav-topics']
+};
+function nextInstruction() {
+  const progress=lab.lesson;
+  const lesson=lessons[progress.active];
+  if (lesson) {
+    const step=lesson.steps[progress.step];
+    return [step.en,step.zh,typeof step.target==='function'?step.target(progress.tracking):step.target];
+  }
+  if (view.modal==='produce') return ['Enter a key and valid JSON, then click Produce.','輸入鍵值和有效的 JSON，再按 Produce。','field-key'];
+  if (view.modal==='topic') return ['Set a topic name and partition count, then create the topic.','輸入主題名稱和分割區數量，再建立主題。','field-name'];
+  if (view.modal==='schema-edit') return ['Edit the JSON or use a sample change, then Validate.','編輯 JSON 或套用範例變更，再按 Validate。','schema-validate'];
+  if (view.page==='topics'&&view.topic) return view.tab==='Messages'?['Produce a new message or open a row to inspect its JSON.','發佈新訊息，或開啟一列檢視 JSON。','produce']:['Select Messages to read or produce a record.','選擇 Messages，讀取或發佈紀錄。','tab-messages'];
+  if (view.page==='consumers'&&view.group) return ['Stop or start the consumer, then inspect lag and offsets.','停止或啟動消費者，再查看積壓及位移。','consumer-toggle'];
+  if (view.page==='schemas'&&view.subject) return ['Evolve the schema and validate a candidate version.','演進結構並驗證候選版本。','evolve-schema'];
+  return defaultNext[view.page];
+}
+
+function button(label, act, options = {}) {
+  const {id,value,style='',glyph,disabled,tooltip,pressed,iconOnly,extra=''}=options;
+  const attr=(key,val) => val === undefined ? '' : ' '+key+'="'+safe(val)+'"';
+  return '<button type="button" class="button '+style+(iconOnly?' icon-only':'')+'" data-act="'+act+'"'+
+    attr('data-value',value)+attr('id',id)+attr('title',disabled||tooltip||(iconOnly?label:undefined))+
+    attr('aria-label',iconOnly?label:undefined)+attr('aria-pressed',pressed)+(disabled?' disabled':'')+extra+'>'+
+    (glyph?icon(glyph):'')+(iconOnly?'':safe(label))+'</button>';
+}
+function link(label,act,value,id) {
+  return '<button type="button" class="link" data-act="'+act+'" data-value="'+safe(value)+'"'+(id?' id="'+safe(id)+'"':'')+'>'+safe(label)+'</button>';
+}
+function select(name, values, selected, extra = '') {
+  return '<select name="'+name+'" '+extra+'>'+values.map(item => {
+    const [value,label]=Array.isArray(item)?item:[item,item];
+    return '<option value="'+safe(value)+'"'+(String(value)===String(selected)?' selected':'')+'>'+safe(label)+'</option>';
+  }).join('')+'</select>';
+}
+function field(label, name, control, caption = '') {
+  return '<div class="field"><label class="field-title" for="field-'+name+'">'+label+'</label>'+
+    control+'<small id="hint-'+name+'">'+safe(caption)+'</small><small class="error" id="error-'+name+'" role="alert"></small></div>';
+}
+function input(name,value='',type='text',extra='') {
+  return '<input id="field-'+name+'" name="'+name+'" type="'+type+'" value="'+safe(value)+'" aria-describedby="hint-'+name+' error-'+name+'" '+extra+'>';
+}
+function textField(label,name,value='',type='text',extra='',caption='') {
+  return field(label,name,input(name,value,type,extra),caption);
+}
+function pickField(label,name,values,value,caption='') {
+  return field(label,name,select(name,values,value,'id="field-'+name+'" aria-describedby="hint-'+name+' error-'+name+'"'),caption);
+}
+function codeField(label,name,value,extra='') {
+  return field(label,name,'<textarea class="code" spellcheck="false" id="field-'+name+'" name="'+name+'" aria-describedby="error-'+name+'" '+extra+'>'+safe(value)+'</textarea>');
+}
+function checkBox(label,name,yes,extra='') {
+  return '<label class="inline-label"><input type="checkbox" name="'+name+'" '+(yes?'checked ':'')+extra+'>'+safe(label)+'</label>';
+}
+function pill(label,tone) {
+  const good=['Healthy','Online','Stable','RUNNING','Completed','Delivered'];
+  const warn=['Warning','Rebalancing','Queued','Skipped steps'];
+  const bad=['Offline','Error','Failed','FAILED','Dead'];
+  const variant=tone ?? (good.includes(label)?'good':warn.includes(label)?'warn':bad.includes(label)?'bad':'neutral');
+  return '<span class="pill '+variant+'">'+safe(label)+'</span>';
+}
+function panel(title, inside, actions = '') {
+  return '<section class="panel">'+(title?'<div class="panel-head"><h2>'+safe(title)+'</h2>'+actions+'</div>':'')+inside+'</section>';
+}
+function metric(label,value,detail,id,tone='',glyph='traffic') {
+  return '<div class="metric" '+(id?'id="'+id+'" ':'')+'data-tone="'+tone+'"><div class="name">'+icon(glyph)+
+    safe(label)+'</div><div class="value">'+safe(value)+'</div><div class="detail">'+safe(detail)+'</div></div>';
+}
+function notice(message,tone='') { return '<div class="notice '+tone+'" role="status">'+safe(message)+'</div>'; }
+function tabs(labels, active, action) {
+  return '<div class="tabs" aria-label="'+(action==='topic-tab'?'Topic views':'Security views')+'">'+labels.map(label=>
+    '<button type="button" data-act="'+action+'" data-value="'+safe(label)+'" id="tab-'+label.toLowerCase().replaceAll(' ','-')+'" aria-current="'+(label===active)+'">'+safe(label)+'</button>').join('')+'</div>';
+}
+function table(id,columns,rows,empty='No records found.') {
+  const sort=view.sorts[id];
+  const ordered = sort ? [...rows].sort((a,b) => {
+    const one=a.values[sort.column]??'', two=b.values[sort.column]??'';
+    return sort.direction*(typeof one==='number'&&typeof two==='number'?one-two:String(one).localeCompare(String(two),'en',{numeric:true}));
+  }) : rows;
+  return '<div class="table-shell"><table aria-label="'+safe(id.replaceAll('-',' '))+'"><thead><tr>'+columns.map((column,i) => {
+    if (!column) return '<th scope="col"><span class="sr-only">Actions</span></th>';
+    const active=sort?.column===i;
+    return '<th scope="col" aria-sort="'+(active?(sort.direction===1?'ascending':'descending'):'none')+'"><button type="button" data-act="sort" data-value="'+id+':'+i+'" aria-label="Sort by '+safe(column)+'">'+safe(column)+' '+(active?(sort.direction===1?'↑':'↓'):'↕')+'</button></th>';
+  }).join('')+'</tr></thead><tbody>'+(
+    ordered.length ? ordered.map(row=>'<tr '+(row.attr??'')+'>'+row.values.map((value,i)=>
+      '<td class="'+(row.classes?.[i]??(typeof value==='number'?'number':''))+'">'+(row.cells?.[i]??safe(value))+'</td>').join('')+'</tr>').join('') :
+    '<tr><td class="empty" colspan="'+columns.length+'">'+safe(empty)+'</td></tr>')+'</tbody></table></div>';
+}
+function searchBox(id,label) {
+  return '<label class="search">'+safe(label)+'<input type="search" id="search-'+id+'" data-filter="'+id+'" value="'+safe(view.filters[id]??'')+'" placeholder="'+safe(label)+'"></label>';
+}
+function matchesSearch(id,...fields) {
+  const query=(view.filters[id]??'').trim().toLowerCase();
+  return fields.some(item=>String(item).toLowerCase().includes(query));
+}
+function crumb(title) {
+  const parts=[link('Home','page','environments')];
+  if (view.page!=='environments') {
+    parts.push(link('Environments','page','environments'));
+    parts.push(link(state.env,'env-card',state.env));
+    if (view.page!=='clusters') parts.push(link(lab.name,'page','overview'));
+    if (view.topic) parts.push(link('Topics','page','topics'));
+    if (view.subject) parts.push(link('Schema Registry','page','schemas'));
+    if (view.group) parts.push(link('Consumers','page','consumers'));
+  }
+  if (view.page==='environments') parts[0]=safe('Home');
+  parts.push(safe(title));
+  return '<nav aria-label="Breadcrumb" class="crumb">'+parts.join(icon('right'))+'</nav>';
+}
+function pageHead(title,intro,actions='',status='') {
+  return crumb(title)+'<div class="page-head"><div><div class="heading-line"><h1>'+safe(title)+'</h1>'+status+
+    '</div><p class="intro">'+safe(intro)+'</p></div><div class="actions">'+actions+'</div></div>';
+}
+function configs(rows) {
+  return '<dl class="config-grid">'+rows.map(([key,value])=>'<dt>'+safe(key)+'</dt><dd>'+safe(value)+'</dd>').join('')+'</dl>';
+}
+function renderBanner() {
+  $('#banner').innerHTML=icon('info')+'Learning simulator. Not connected to MGM systems. Fake data only.'+
+    (storageMessage?' <span role="status">'+safe(storageMessage)+'</span>':'');
+}
+function renderTop() {
+  $('#top-controls').innerHTML=
+    '<label><span class="top-label">Environment</span>'+select('environment',ENVIRONMENTS,state.env,'aria-label="Environment" id="environment"')+'</label>'+
+    '<label><span class="top-label">Cluster</span>'+select('cluster',[['','Choose cluster'],[lab.name,lab.name]],['environments','clusters'].includes(view.page)?'':lab.name,'aria-label="Cluster" id="cluster"')+'</label>'+
+    button('Lessons','lessons',{glyph:'lesson',style:'lessons',id:'lessons-button'})+
+    button('Simulator Control','scenarios',{glyph:'settings',id:'simulator-control'})+
+    button(state.theme==='dark'?'Light theme':'Dark theme','theme',{glyph:state.theme==='dark'?'sun':'moon',iconOnly:true,id:'theme-toggle'})+
+    button('Glossary','glossary',{glyph:'book',iconOnly:true,id:'glossary-button'});
+  $('#nav').innerHTML='<div class="nav-heading">Workspace</div>'+
+    navButton('environments','Environments','home')+'<div class="nav-heading">Kafka cluster</div>'+
+    pages.map(([id,label])=>navButton(id,label,id)).join('')+
+    '<div class="nav-foot">'+button('Reset Lab','reset-open',{glyph:'reset',style:'quiet',id:'reset-lab'})+'</div>';
+  function navButton(id,label,glyph) {
+    const current=id===view.page||id==='environments'&&view.page==='clusters';
+    return '<button class="nav-button" type="button" data-act="page" data-value="'+id+'" id="nav-'+id+'"'+
+      (current?' aria-current="page"':'')+'>'+icon(glyph)+safe(label)+'</button>';
+  }
+}
+function renderGuide() {
+  const container=$('#guide-head'), body=$('#guide-body');
+  const next=nextInstruction();
+  const oldFocus=document.activeElement?.id;
+  const progress=lab.lesson, lesson=lessons[progress.active];
+  const guide=guideText[lastGuide.key]??guideText.ui;
+  const level=state.guideLevel;
+  const hasTabs=state.guideOpen;
+  const labels=[['what',tr('What is happening','目前發生什麼')],['next',tr('Next step','下一步')],['log',tr('Event Log','事件日誌')]];
+  container.innerHTML='<div class="guide-title">'+icon('book')+tr('Guide Panel','教學面板')+'</div><div class="guide-tabs">'+
+    (hasTabs?labels.map(([id,label])=>'<button type="button" id="guide-'+id+'" data-act="guide-tab" data-value="'+id+'" aria-current="'+(view.guideTab===id)+'">'+safe(label)+'</button>').join(''):'')+
+    '</div><label class="sr-only" for="difficulty">'+tr('Guide level','教學等級')+'</label>'+
+    select('difficulty',[[0,tr('Beginner','入門')],[1,tr('Intermediate','進階')],[2,tr('Expert','專家')]],level,'id="difficulty"')+
+    '<label class="sr-only" for="language">Guide language / 教學語言</label>'+
+    select('language',[['en','English'],['zh','繁體中文']],state.language,'id="language"')+
+    button(hasTabs?tr('Collapse Guide Panel','收合教學面板'):tr('Expand Guide Panel','展開教學面板'),'guide-toggle',
+      {glyph:hasTabs?'down':'up',iconOnly:true,style:'small',id:'guide-toggle',extra:' aria-expanded="'+hasTabs+'" aria-controls="guide-body"'});
+  body.hidden=!hasTabs;
+  body.lang=state.language==='zh'?'zh-Hant':'en';
+  if (hasTabs) {
+    const lessonStatus=lesson?'<div class="lesson-progress">'+
+      tr('Lesson '+(progress.active+1)+' of 10 · Step '+(progress.step+1)+' of '+lesson.steps.length,
+      '課程 '+(progress.active+1)+'／10 · 步驟 '+(progress.step+1)+'／'+lesson.steps.length)+' · '+safe(lesson.title)+' '+
+      button(tr('Skip step','跳過步驟'),'skip-lesson',{style:'small quiet',id:'skip-lesson'})+'</div>':
+      lessonMessage?'<div class="lesson-progress">'+safe(lessonMessage.title)+' · '+
+      (lessonMessage.skipped?tr('Finished with skipped steps','已結束，部分步驟已跳過'):tr('Completed','已完成'))+'</div>':'';
+    const nextText=tr(next[0],next[1]);
+    let content;
+    if (view.guideTab==='log') {
+      content='<ol class="log">'+lab.log.slice().reverse().map(entry=>'<li><time datetime="'+new Date(entry.time).toISOString()+'">'+localTime(entry.time)+
+        '</time><b>'+safe(entry.code)+'</b> <span>'+safe(entry.summary)+'</span></li>').join('')+'</ol>';
+    } else {
+      const words=guide[(state.language==='zh'?4:1)+level];
+      content=view.guideTab==='next'?'<p>'+safe(nextText)+'</p>':
+        '<p>'+safe(words)+'</p>'+(lastGuide.summary?'<p><span class="mono">'+safe(lastGuide.summary)+'</span></p>':'')+
+        (lesson?'<p>'+safe(nextText)+'</p>':'');
+      content+='<p>'+link(tr('Learn more','進一步了解'),'glossary',guide[0],'learn-more')+'</p>';
+    }
+    body.innerHTML=lessonStatus+content;
+  }
+  if (oldFocus && document.activeElement===document.body) document.getElementById(oldFocus)?.focus({preventScroll:true});
+  updateHighlight();
+}
+function updateHighlight() {
+  $$('.highlight').forEach(element=>element.classList.remove('highlight'));
+  if (!state.guideOpen || (lab.lesson.active===null && view.guideTab!=='next')) return;
+  const target=document.getElementById(nextInstruction()[2]);
+  if (target) target.classList.add('highlight');
+}
+function renderPipeline() {
+  const root=$('#pipeline');
+  if (!state.integration) { root.innerHTML=''; return; }
+  const route=lab.routes.at(-1);
+  const queued=lab.routes.filter(item=>item.status==='queued').length;
+  const waiting=route?.status==='queued' && (!lab.group.running||totalLag()>100||Date.now()-route.timestamp>1400);
+  const stage=route?.status==='delivered'?'Delivered':route?.status==='expired'?'Expired':route?'Queued':'Waiting for event';
+  const delivery=lab.recentDelivery;
+  const summary=delivery?'Event '+(delivery.value?.eventId??'without an event ID')+' · partition '+delivery.partition+' · offset '+delivery.offset:'No event delivered yet';
+  const trigger=delivery?.value?.eventType==='JACKPOT';
+  const boxes=[
+    ['Data Platform / MDH','JDBC Source',''],
+    ['Confluent',CELEBRATION,'kafka'],
+    ['MuleSoft ESB','Simulated in MuleSoft app',''],
+    ['QSC BGM / FWI Signage','Simulated in MuleSoft app','']
+  ];
+  const signature=JSON.stringify([route?.partition,route?.offset,stage,waiting,queued,summary,trigger]);
+  if (root.dataset.signature===signature && root.firstElementChild) return;
+  root.dataset.signature=signature;
+  root.innerHTML=panel('Integration view',
+    '<div class="flow">'+boxes.map(([title,sub,cls])=>'<div class="flow-node '+cls+'"><strong>'+safe(title)+'</strong><small>'+safe(sub)+'</small></div>').join('<div class="flow-arrow">'+icon('arrow')+'</div>')+
+    (route?'<span class="flow-dot '+(waiting?'wait':stage==='Delivered'?'done':'')+'" '+(route.origin==='manual'?'style="--from:38%"':'')+' aria-hidden="true"></span>':'')+
+    '</div><div class="panel-body" id="handoff"><div class="row"><b>Hand-off to MuleSoft</b>'+pill(stage,waiting?'warn':undefined)+
+    '<small>'+queued+' queued · '+safe(summary)+'</small></div>'+(trigger?'<p><b>QSC BGM</b> · JACKPOT cue played &nbsp; <b>FWI Signage</b> · JACKPOT overlay displayed</p>':'')+
+    '</div>',button('Hide integration view','integration',{glyph:'flow',id:'integration-toggle',pressed:true})+
+    button('Export last 20 events','export',{style:'small',tooltip:'Download the last 20 celebration messages as JSON'}));
+}
+function renderEnvironments() {
+  return pageHead('Environments','Explore separate production and UAT lab environments.')+
+    '<div class="environment-grid">'+[state.production,state.uat].map(source=>
+    '<button type="button" class="environment" data-act="env-card" data-value="'+source.env+'" id="env-'+source.env+
+    '"><div class="row"><span class="tile-icon">'+icon('overview')+'</span>'+pill(health(source))+'</div><h2>'+source.env+
+    '</h2><p>1 cluster · '+(source.env==='mgm-prd'?'Production lab':'User acceptance lab')+'</p></button>').join('')+'</div>';
+}
+function renderClusters() {
+  return pageHead('Clusters','Kafka clusters in '+state.env+'.')+panel(state.env,
+    '<div class="panel-body"><div class="list-card"><div><h3>'+link(lab.name,'page','overview','cluster-link')+
+    '</h3><p>'+lab.id+' · '+online(lab)+' of '+lab.brokers.length+' brokers online</p></div>'+pill(health(lab))+'</div></div>');
+}
+function stats() {
+  return lab.metrics.at(-1)??{in:0,out:0,lag:0,topics:{},brokers:{}};
+}
+function topicRate(sample,name) { return has(sample.topics,name)?sample.topics[name]:[0,0]; }
+function bytesRate(bytes) { return bytes>=1000?(bytes/1000).toFixed(1)+' kB/s':num(bytes)+' B/s'; }
+function statusLag(value) { return value>1000?'bad':value>100?'warn':''; }
+function chart(title,id,series,tone = '') {
+  return panel(title,'<div class="canvas-box"><canvas id="'+id+'" role="img" aria-label="'+safe(title)+' chart"></canvas></div>'+
+    '<div class="legend">'+series.map(([name,color,value])=>'<span style="--series:'+color+'">'+safe(name)+
+    (value!==undefined?' · '+safe(value):'')+'</span>').join('')+'</div>',tone);
+}
+function renderOverview() {
+  const count=lab.topics.filter(topic=>!topic.internal).length;
+  const parts=lab.topics.reduce((total,topic)=>total+topic.partitions,0);
+  const lag=totalLag(), underCount=urp(lab), sample=stats();
+  const traffic=button(lab.traffic?'Stop traffic simulator':'Start traffic simulator','traffic',{style:'primary',glyph:lab.traffic?'pause':'play',id:'traffic'});
+  const integration=!state.integration?button('Show integration view','integration',{glyph:'flow',id:'integration-toggle',pressed:false}):'';
+  return pageHead('Cluster overview','Monitor brokers, Kafka traffic and the MuleSoft consumer group.',integration+traffic,
+    pill(health(lab)))+
+    '<div class="metrics overview-metrics">'+metric('Brokers online',online(lab)+' / '+lab.brokers.length,lab.name,'broker-metric',online(lab)<3?'warn':'','brokers')+
+    metric('Topics',count,'User topics','topic-metric','','topics')+
+    metric('Partitions',parts,'Including internal topics','partition-metric','','topics')+
+    metric('Under-replicated partitions',underCount,underCount?'Replica coverage reduced':'All replicas in sync','urp-metric',underCount?'warn':'','warn')+
+    metric('Production',bytesRate(sample.in),'Records written','in-metric')+
+    metric('Consumption',bytesRate(sample.out),'Records read','out-metric','','consumers')+
+    metric('Total consumer lag',num(lag),lag>1000?'Error · above 1,000':lag>100?'Warning · above 100':'Committed group offsets','lag-metric',statusLag(lag),'consumers')+
+    '</div><div class="split">'+chart('Throughput','throughput',[['Production','var(--blue)',bytesRate(sample.in)],['Consumption','var(--cyan)',bytesRate(sample.out)]])+chart('Consumer lag','lag-chart',[['Unconsumed offsets','var(--orange)',num(lag)]])+'</div>'+
+    panel('Cluster resources','<div class="panel-body"><div class="row">'+
+    button('View brokers','page',{value:'brokers',glyph:'brokers'})+
+    button('Browse topics','page',{value:'topics',glyph:'topics'})+
+    button('View consumer group','page',{value:'consumers',glyph:'consumers'})+'</div></div>');
+}
+function brokerRows() {
+  const sample=stats().brokers??{};
+  return lab.brokers.filter(b=>matchesSearch('brokers',b.id,b.status,b.rack)).map(broker=>{
+    const led=lab.topics.reduce((sum,topic)=>sum+topic.partitionsData.filter(part=>part.leader===broker.id).length,0);
+    const disk=broker.id===1&&lab.diskFull?99:30+broker.id*8;
+    const status=broker.status==='Online'&&disk>=99?'Warning':broker.status;
+    const [incoming,outgoing]=sample[broker.id]??[0,0];
+    return {values:[broker.id,status,broker.rack,led,disk,incoming,outgoing,''],
+      cells:[null,pill(status),null,null,disk+'%',bytesRate(incoming),bytesRate(outgoing),
+        button(broker.status==='Online'?'Simulate broker failure':'Recover broker','broker-toggle',
+          {value:broker.id,id:'broker-'+broker.id,style:'small '+(broker.status==='Online'?'':'primary')})]};
+  });
+}
+function renderBrokers() {
+  return pageHead('Brokers','Inspect broker health, partition leadership and disk usage.', '',pill(health(lab)))+
+    (lab.diskFull?notice('Broker 1 disk warning. Some retained records were evicted.','warn'):'')+
+    panel('', '<div class="toolbar">'+searchBox('brokers','Search brokers')+'</div>'+
+      table('brokers',['Broker ID','Status','Rack','Partitions led','Disk used','Bytes in','Bytes out',''],brokerRows()));
+}
+function topicRows() {
+  return lab.topics.filter(topic=>(view.internal||!topic.internal)&&matchesSearch('topics',topic.name)).map(topic=>{
+    const count=under(topic), [incoming,outgoing]=topicRate(stats(),topic.name);
+    const status=topic.partitionsData.every(part=>part.leader===null)?'Offline':count?'Warning':'Healthy';
+    return {values:[topic.name,topic.partitions,topic.replicationFactor,count,incoming,outgoing,status],
+      cells:[link(topic.name,'topic',topic.name,topic.name===CELEBRATION?'celebration-topic':undefined),null,null,null,bytesRate(incoming),bytesRate(outgoing),pill(status)]};
+  });
+}
+function renderTopics() {
+  return pageHead('Topics','Create topics, inspect partitions and read or produce test messages.',
+    button('Add topic','topic-add',{glyph:'plus',style:'primary',id:'add-topic'}))+
+    panel('', '<div class="toolbar">'+searchBox('topics','Search topics')+
+      checkBox('Show internal topics','internal',view.internal,'id="show-internal"')+'</div>'+
+      table('topics',['Name','Partitions','Replication','Under-replicated','Bytes/s in','Bytes/s out','Status'],topicRows()));
+}
+function renderTopicDetail(topic) {
+  const options=['Overview','Messages','Schema','Configuration','Partitions','Consumers'];
+  const head=pageHead(topic.name,'Kafka topic',link('All topics','page','topics')+
+    button('Delete topic','topic-delete',{value:topic.name,style:'danger',id:'delete-topic'}),pill(under(topic)?'Warning':'Healthy'));
+  const bodies={
+    Overview:()=>topicOverview(topic), Messages:()=>topicMessages(topic), Schema:()=>topicSchema(topic),
+    Configuration:()=>topicConfiguration(topic), Partitions:()=>topicPartitions(topic), Consumers:()=>topicConsumers(topic)
+  };
+  return head+tabs(options,view.tab,'topic-tab')+bodies[view.tab]();
+}
+function topicOverview(topic) {
+  const [incoming,outgoing]=topicRate(stats(),topic.name);
+  return '<div class="metrics">'+metric('Partitions',topic.partitions,'Ordered logs','topic-partitions','','topics')+
+    metric('Under-replicated',under(topic),'Partitions with incomplete ISR','topic-urp',under(topic)?'warn':'','warn')+
+    metric('Replication factor',topic.replicationFactor,'Configured replicas','topic-rf','','brokers')+
+    metric('Retention',retentionText(topic.retentionMs),topic.cleanupPolicy+' policy','topic-retention','','settings')+'</div>'+
+    chart('Topic throughput','topic-chart',[['Production','var(--blue)',bytesRate(incoming)],['Consumption','var(--cyan)',bytesRate(outgoing)]]);
+}
+function filteredMessages(topic) {
+  const filters=view.messageFilters;
+  const offset=filters.offset===''?null:Number(filters.offset);
+  const time=filters.time?new Date(filters.time).getTime():null;
+  const text=filters.query.toLowerCase();
+  return messagesOf(topic).filter(message=>
+    (filters.partition==='all'||message.partition===Number(filters.partition))&&
+    (offset===null||message.offset>=offset)&&(time===null||message.timestamp>=time)&&
+    (!text||message.key.toLowerCase().includes(text)||JSON.stringify(message.value).toLowerCase().includes(text))
+  ).sort((a,b)=>{
+    if (offset!==null) return a.offset-b.offset||a.partition-b.partition;
+    if (time!==null) return a.timestamp-b.timestamp||a.offset-b.offset;
+    return b.timestamp-a.timestamp||b.offset-a.offset;
+  });
+}
+function renderMessagesTable(topic) {
+  const rows=filteredMessages(topic);
+  const results=rows.slice(0,view.messageLimit).map(message=>{
+    const token=message.partition+':'+message.offset;
+    const recent=view.latestMessage?.topic===topic.name && view.latestMessage.partition===message.partition &&
+      view.latestMessage.offset===message.offset && Date.now()-view.latestMessage.at<800;
+    const text=JSON.stringify(message.value);
+    return {attr:'data-open="'+token+'"'+(recent?' class="arrived"':''),
+      values:[message.timestamp,message.partition,message.offset,message.key,text],
+      cells:[link(localTime(message.timestamp),'message',token,'message-'+message.partition+'-'+message.offset),null,null,safe(message.key||'—'),safe(text)],
+      classes:['number','number','number','clip','clip']};
+  });
+  return '<div class="row panel-body"><small>'+num(rows.length)+' matching message'+(rows.length===1?'':'s')+
+    (rows.length>view.messageLimit?' · showing '+view.messageLimit:'')+'</small>'+
+    (rows.length>view.messageLimit?button('Show 50 more','messages-more',{style:'small'}):'')+'</div>'+
+    table('messages',['Timestamp','Partition','Offset','Key','Value (preview)'],results,'No messages match these filters.');
+}
+function topicMessages(topic) {
+  const f=view.messageFilters;
+  return panel('Messages',
+    '<div class="toolbar"><div class="row">'+
+    '<label>Jump to offset<input id="jump-offset" name="jump-offset" data-message-filter="offset" type="number" min="0" step="1" value="'+safe(f.offset)+'" placeholder="Offset"></label>'+
+    '<label>Jump to time<input id="jump-time" name="jump-time" data-message-filter="time" type="datetime-local" value="'+safe(f.time)+'"></label>'+
+    '<label>Partition'+select('partition',[['all','All partitions'],...topic.partitionsData.map(p=>[p.id,'Partition '+p.id])],f.partition,'id="filter-partition" data-message-filter="partition"')+'</label>'+
+    '<label>Search messages<input type="search" id="search-messages" data-message-filter="query" value="'+safe(f.query)+'" placeholder="Key or value"></label>'+
+    '</div>'+button('Clear filters','messages-clear',{style:'small'})+'</div><div id="message-table">'+renderMessagesTable(topic)+'</div>',
+    '<div class="row">'+button('Produce a new message','produce-open',{style:'primary',glyph:'plus',id:'produce'})+
+    button('Produce 100 sample messages','produce-load',{id:'produce-load'})+'</div>');
+}
+function topicSchema(topic) {
+  return ['value','key'].map(suffix=>{
+    const subject=subjectNamed(topic.name+'-'+suffix);
+    const latest=subject?.versions.at(-1);
+    const selectVersion=latest?'<label>Version'+select('topic-version-'+suffix,
+      subject.versions.map(version=>[version.version,'Version '+version.version]),view['topic-version-'+suffix]??latest.version,
+      'data-topic-version="'+suffix+'" id="topic-version-'+suffix+'"')+'</label>':'';
+    const version=latest?subject.versions.find(v=>v.version===Number(view['topic-version-'+suffix]))??latest:null;
+    return panel(suffix==='value'?'Value schema':'Key schema','<div class="panel-body">'+
+      (latest?'<div class="row">'+link(subject.subject,'schema',subject.subject)+pill(version.type,'neutral')+selectVersion+
+        '</div><pre>'+safe(json(version.schema))+'</pre>':'<p class="muted">No schema is registered for this subject.</p>')+'</div>',
+      latest?button('Evolve schema','schema-evolve',{value:subject.subject}):
+        button('Register schema','schema-add',{value:topic.name+'-'+suffix,style:'primary'}));
+  }).join('')+panel('Topic schema validation','<div class="panel-body">'+
+    checkBox('Validate produced messages against linked schemas','validation',topic.schemaValidation,'id="topic-schema-validation"')+'</div>');
+}
+function retentionText(value) {
+  if (value===-1) return 'Infinite';
+  if (value===0) return '0 ms';
+  if (value%DAY===0) return (value/DAY)+' day'+(value===DAY?'':'s');
+  if (value%3600000===0) return (value/3600000)+' h';
+  if (value%60000===0) return (value/60000)+' min';
+  if (value%1000===0) return (value/1000)+' s';
+  return num(value)+' ms';
+}
+function topicConfiguration(topic) {
+  return panel('Topic configuration','<div class="panel-body">'+configs([
+    ['partitions',topic.partitions],['replication.factor',topic.replicationFactor],
+    ['min.insync.replicas',topic.minInsyncReplicas],['cleanup.policy',topic.cleanupPolicy],
+    ['retention.ms',topic.retentionMs+' ('+retentionText(topic.retentionMs)+')'],['max.message.bytes',topic.maxMessageBytes],
+    ['schema.validation',topic.schemaValidation?'ON':'OFF']])+'</div>',
+    button('Edit settings','topic-edit',{style:'primary',id:'edit-topic'}));
+}
+function topicPartitions(topic) {
+  const rows=topic.partitionsData.map(part=>{
+    const bytes=part.messages.reduce((sum,message)=>sum+message.bytes,0);
+    return {attr:Date.now()-part.elected<3000?'class="elected"':'',
+      values:[part.id,part.leader??'—',part.replicas.join(', '),part.isr.join(', ')||'—',firstOffset(part),part.nextOffset,bytes],
+      cells:[null,part.leader===null?pill('Offline'):null,null,null,null,null,num(bytes)+' B']};
+  });
+  return panel('Partition distribution','<div class="toolbar"><small>End offset is the next append position.</small></div>'+
+    table('topic-partitions',['Partition','Leader','Replicas','ISR','Start offset','End offset','Size'],rows));
+}
+function topicConsumers(topic) {
+  return panel('Consumer groups',topic.name===CELEBRATION?table('topic-consumers',['Group ID','State','Total lag'],[
+    {values:[GROUP,lab.group.state,totalLag()],cells:[link(GROUP,'group',GROUP),pill(lab.group.state)]}
+  ]):'<div class="empty">No simulated group subscribes to this topic.</div>');
+}
+function renderConsumers() {
+  if (!view.group) {
+    const rows=matchesSearch('groups',GROUP,lab.group.state,CELEBRATION)?[
+      {values:[GROUP,lab.group.state,lab.group.members.length,dataTopic(lab)?CELEBRATION:'—',totalLag()],
+        cells:[link(GROUP,'group',GROUP,'group-link'),pill(lab.group.state)]}
+    ]:[];
+    return pageHead('Consumer groups','Inspect group membership, committed offsets and lag.')+
+      panel('','<div class="toolbar">'+searchBox('groups','Search consumer groups')+'</div>'+
+      table('consumer-groups',['Group ID','State','Members','Topics','Total lag'],rows));
+  }
+  const group=lab.group;
+  return pageHead(GROUP,'MuleSoft’s simulated consumption of '+CELEBRATION+'.',link('All consumer groups','page','consumers'),'<span id="consumer-state">'+pill(group.state)+'</span>')+
+    '<div id="consumer-error">'+(group.lastError?notice(group.lastError,'bad'):'')+'</div>'+
+    panel('SIMULATOR CONTROL','<div class="panel-body"><div class="row">'+
+    button(group.running?'Stop consumer':'Start consumer','consumer-toggle',{glyph:group.running?'pause':'play',style:'primary',id:'consumer-toggle'})+
+    button('Add member','member-add',{id:'add-member',disabled:!group.running?'Start the consumer first.':group.count>=8?'The lab supports up to eight members.':undefined})+
+    button('Remove member','member-remove',{disabled:!group.running?'Start the consumer first.':group.count<=1?'Keep at least one member.':undefined})+
+    button('Reset offsets','offsets-open',{id:'reset-offsets'})+
+    '<label for="consumer-speed">Consumer speed <output id="speed-out">'+group.speed+' messages/s</output>'+
+    '<input name="consumer-speed" id="consumer-speed" type="range" min="1" max="100" value="'+group.speed+'"></label>'+
+    '</div></div>')+
+    '<div id="consumer-live">'+consumerReadouts()+'</div>';
+}
+function consumerReadouts() {
+  const group=lab.group, topic=dataTopic(lab), lag=totalLag();
+  const offsets=(topic?.partitionsData??[]).map(part=>{
+    const committed=group.committedOffsets[offsetKey(topic,part)]??firstOffset(part);
+    return {values:[part.id,firstOffset(part),part.nextOffset,committed,lagOf(lab,topic,part)]};
+  });
+  const members=group.members.map(member=>({values:[member.clientId,member.host,member.assignedPartitions.join(', ')||'—']}));
+  return '<div class="metrics">'+metric('Total lag',num(lag),lag>1000?'Error':lag>100?'Warning':'Unconsumed offsets','lag-metric',statusLag(lag),'consumers')+
+    metric('Members',group.members.length,'Consumer clients','member-count','','consumers')+'</div>'+
+    '<div class="split">'+panel('Lag per partition',table('partition-lag',['Partition','Start offset','End offset','Committed offset','Lag'],offsets))+
+    chart('Partition lag','partition-chart',[['Unconsumed offsets','var(--orange)',num(lag)]])+'</div>'+
+    panel('Member assignments','<div id="assignments">'+table('member-assignments',['Client ID','Host','Assigned partitions'],members,
+      group.state==='Rebalancing'?'Rebalancing assignments…':'The group is Empty.')+'</div>',
+      button('Inspect assignments','inspect-assignments',{style:'small',id:'inspect-assignments'}));
+}
+function schemaDiff(subject,version) {
+  if (version.version===1) return '<p class="muted">Initial version. There are no prior fields to compare.</p>';
+  const previous=subject.versions.find(v=>v.version===version.version-1);
+  const before=new Map(fieldsOf(previous.type,previous.schema).map(field=>[field.name,field]));
+  const after=new Map(fieldsOf(version.type,version.schema).map(field=>[field.name,field]));
+  const lines=[];
+  for (const [name,field] of before) if (!after.has(name)||!equalType(field,after.get(name))) lines.push(['del','− '+name+' '+JSON.stringify(field.type)]);
+  for (const [name,field] of after) if (!before.has(name)||!equalType(field,before.get(name))) lines.push(['add','+ '+name+' '+JSON.stringify(field.type)]);
+  return lines.length?'<pre>'+lines.map(([type,text])=>'<span class="diff-'+type+'">'+safe(text)+'</span>').join('')+'</pre>':'<p class="muted">No field changes from the previous version.</p>';
+}
+function renderSchemas() {
+  const subject=currentSubject();
+  if (!subject) {
+    const rows=lab.subjects.filter(item=>matchesSearch('subjects',item.subject,item.compatibility)).map(item=>{
+      const version=item.versions.at(-1);
+      return {values:[item.subject,version.type,version.version,item.compatibility],cells:[
+        link(item.subject,'schema',item.subject,item.subject===CELEBRATION+'-value'?'celebration-schema':undefined)]};
+    });
+    return pageHead('Schema Registry','Register and evolve message formats for producers and consumers.',
+      button('Register schema','schema-add',{glyph:'plus',style:'primary',id:'register-schema'}))+
+      panel('','<div class="toolbar">'+searchBox('subjects','Search subjects')+'</div>'+
+      table('subjects',['Subject','Type','Latest version','Compatibility'],rows));
+  }
+  const version=subject.versions.find(v=>v.version===view.version)??subject.versions.at(-1);
+  return pageHead(subject.subject,'Versioned schemas and compatibility rules.',button('Evolve schema','schema-evolve',
+    {value:subject.subject,glyph:'plus',style:'primary',id:'evolve-schema'}),pill(version.type,'neutral'))+
+    panel('Schema definition','<div class="toolbar"><div class="row"><label>Version'+select('schema-version',
+      subject.versions.map(v=>[v.version,'Version '+v.version]),version.version,'id="schema-version"')+'</label>'+
+      '<label>Compatibility'+select('compatibility',SCHEMA_MODES,subject.compatibility,'id="compatibility"')+'</label></div>'+
+      '<small>Version '+version.version+' · Schema ID '+version.id+'</small></div><div class="panel-body"><pre>'+safe(json(version.schema))+'</pre></div>')+
+    panel('Changes from previous version','<div class="panel-body">'+schemaDiff(subject,version)+'</div>')+
+    panel('Version history',table('schema-versions',['Version','Schema ID','Type'],[...subject.versions].reverse().map(v=>({
+      values:[v.version,v.id,v.type],cells:[link('Version '+v.version,'schema-version',v.version)]}))));
+}
+function renderConnect() {
+  const rows=lab.connectors.filter(item=>matchesSearch('connectors',item.name,item.plugin,item.status,item.config.topic)).map(connector=>({
+    values:[connector.name,connector.type==='source'?'Source':'Sink',connector.plugin,connector.status,
+      connector.tasks.length,connector.config.topic,connector.processed],
+    cells:[link(connector.name,'connector',connector.name),null,null,pill(connector.status)]
+  }));
+  return pageHead('Connect','Manage source and sink integrations and inspect Kafka Connect tasks.',
+    button('Add connector','connector-add',{glyph:'plus',style:'primary',id:'add-connector'}))+
+    panel('','<div class="toolbar">'+searchBox('connectors','Search connectors')+'</div>'+
+      table('connectors',['Name','Type','Plugin','Status','Tasks','Topics','Processed'],rows));
+}
+const queryExamples = [
+  ['Live events','SELECT * FROM celebration_stream EMIT CHANGES;'],
+  ['PLATINUM filter',"SELECT * FROM celebration_stream WHERE patronTier='PLATINUM' EMIT CHANGES;"],
+  ['Create zone stream',"CREATE STREAM celebration_zone_a AS SELECT * FROM celebration_stream WHERE zone='ZONE-A';"],
+  ['Windowed count','SELECT zone, COUNT(*) FROM celebration_stream WINDOW TUMBLING (SIZE 1 MINUTE) GROUP BY zone EMIT CHANGES;']
+];
+function parseQuery(sql) {
+  const statement=sql.trim().replace(/;\s*$/,'');
+  if (/^SELECT\s+zone\s*,\s*COUNT\(\s*\*\s*\)\s+FROM\s+celebration_stream\s+WINDOW\s+TUMBLING\s*\(\s*SIZE\s+1\s+MINUTE\s*\)\s+GROUP\s+BY\s+zone(?:\s+EMIT\s+CHANGES)?$/i.test(statement)) return {window:true};
+  const match=/^(?:CREATE\s+STREAM\s+([a-zA-Z][\w.-]{0,248})\s+AS\s+)?SELECT\s+\*\s+FROM\s+celebration_stream(?:\s+WHERE\s+([A-Za-z_][A-Za-z_0-9]*)\s*=\s*'((?:[^']|'')*)')?(?:\s+EMIT\s+CHANGES)?$/i.exec(statement);
+  if (!match) return null;
+  return {topic:match[1],field:match[2],value:match[3]?.replaceAll("''","'")};
+}
+function sqlResults() {
+  const query=lab.query;
+  if (!query) return '<div class="empty">Run a query to start the result grid.</div>';
+  if (query.error) return '<div class="panel-body">'+notice(query.error,'warn')+'</div>';
+  const cutoff=Date.now()-DAY;
+  const events=messagesOf(dataTopic(lab)).filter(message=>message.timestamp>=cutoff&&matchesFilter(query,message.value)).sort((a,b)=>b.timestamp-a.timestamp);
+  if (query.window) {
+    const counts=new Map();
+    for (const event of events) {
+      if (!event.value?.zone) continue;
+      const start=Math.floor(event.timestamp/60000)*60000, zone=event.value.zone;
+      const key=start+'/'+zone;
+      const row=counts.get(key)??{values:[localTime(start),zone,0]};
+      row.values[2]++;
+      counts.set(key,row);
+    }
+    return table('sql-window',['Window start','Zone','Count'],[...counts.values()].slice(0,100));
+  }
+  return (query.topic?'<div class="panel-body">'+notice('Output topic: '+query.topic,'good')+
+    '<p>'+link('Open output topic','topic',query.topic)+'</p></div>':'')+
+    table('sql-results',['Timestamp','Partition','Offset','Key','Value'],events.slice(0,100).map(event=>({
+      values:[event.timestamp,event.partition,event.offset,event.key,JSON.stringify(event.value)],
+      cells:[localTime(event.timestamp)],classes:['number','number','number','clip','clip']})));
+}
+function renderSql() {
+  return pageHead('ksqlDB / Flink SQL','Explore filters, tumbling windows and derived Kafka topics.')+
+    panel('SQL editor','<div class="panel-body"><div class="row">'+queryExamples.map(([title],i)=>
+      button(title,'sql-example',{value:i,style:'small'})).join('')+'</div>'+
+      '<label for="sql-editor">Statement</label><textarea id="sql-editor" class="code" spellcheck="false">'+
+      safe(view.sql??queryExamples[0][1])+'</textarea><div class="row">'+button('Run','sql-run',{glyph:'play',style:'primary',id:'sql-run'})+
+      button('Stop query','sql-stop',{disabled:!lab.query?'Run a query first.':undefined})+'</div></div>')+
+      panel('Query results','<div id="sql-results">'+sqlResults()+'</div>',lab.query&&!lab.query.error?pill('Live','good'):'');
+}
+const serviceAccounts = [[MDH,'MDH source writer'],[MULE,'MuleSoft reader'],[ADMIN,'Lab administrator']];
+function renderSecurity() {
+  let section;
+  if (view.security==='ACLs') {
+    const rows=lab.acls.filter(rule=>matchesSearch('acls',rule.principal,rule.resourceType,rule.name,rule.operation,rule.permission)).map(rule=>({
+      values:[rule.principal,rule.resourceType,rule.name,rule.pattern,rule.operation,rule.permission,''],
+      cells:[null,null,null,null,null,pill(rule.permission,rule.permission==='ALLOW'?'good':'bad'),
+        button('Remove ACL','acl-remove',{value:rule.id,style:'small danger',
+          id:rule.principal==='User:'+MULE&&rule.resourceType==='TOPIC'&&rule.name===CELEBRATION&&rule.operation==='READ'?'mule-topic-acl':undefined,
+          extra:' aria-label="Remove '+safe(rule.operation+' ACL for '+rule.principal+' on '+rule.name)+'"'})]
+    }));
+    section=panel('Access control lists','<div class="toolbar">'+searchBox('acls','Search ACLs')+'</div>'+
+      table('acls',['Principal','Resource type','Name','Pattern','Operation','Permission',''],rows),
+      button('Add ACL','acl-add',{glyph:'plus',style:'primary',id:'add-acl'}));
+  } else if (view.security==='API Keys') {
+    section=panel('API keys',table('api-keys',['Key','Owner','Scope','Created'],lab.apiKeys.map(key=>({
+      values:[key.key,key.owner,key.scope,key.created],cells:[null,null,null,new Date(key.created).toLocaleString('en-GB')]}))),
+      button('Create API key','api-open',{glyph:'plus',style:'primary'}));
+  } else {
+    section=panel('Service accounts',table('service-accounts',['Principal','Purpose'],serviceAccounts.map(([name,purpose])=>({values:['User:'+name,purpose]}))));
+  }
+  return pageHead('Security','Manage simulated service identities, permissions and API keys.')+
+    tabs(['ACLs','Service Accounts','API Keys'],view.security,'security-tab')+section;
+}
+function renderSettings() {
+  return pageHead('Cluster settings','Read-only broker defaults and fake connection information.')+
+    panel('Connection','<div class="panel-body">'+configs([['Bootstrap server',ENDPOINT],['Security protocol','SASL_SSL'],['Cluster ID',lab.id]])+'</div>')+
+    panel('Broker configuration','<div class="panel-body">'+configs([
+      ['auto.create.topics.enable','false'],['default.replication.factor',3],['min.insync.replicas',2],['log.retention.hours',168]])+'</div>');
+}
+function renderPage() {
+  const topic=currentTopic();
+  const renderers={environments:renderEnvironments,clusters:renderClusters,overview:renderOverview,brokers:renderBrokers,
+    topics:()=>topic?renderTopicDetail(topic):renderTopics(),connect:renderConnect,sql:renderSql,consumers:renderConsumers,
+    schemas:renderSchemas,security:renderSecurity,settings:renderSettings};
+  host.innerHTML=renderers[view.page]();
+  if (!state.integration&&view.page!=='overview') {
+    host.querySelector('.page-head .actions').insertAdjacentHTML('afterbegin',
+      button('Show integration view','integration',{glyph:'flow',id:'integration-toggle',pressed:false}));
+  }
+  drawCharts();
+}
+function cssValue(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+function drawChart(id,series,labels = null) {
+  const canvas=document.getElementById(id);
+  if (!canvas) return;
+  const width=canvas.clientWidth,height=canvas.clientHeight;
+  if (width<65||height<40) return;
+  const ratio=window.devicePixelRatio||1;
+  canvas.width=Math.round(width*ratio);
+  canvas.height=Math.round(height*ratio);
+  const ctx=canvas.getContext('2d');
+  ctx.scale(ratio,ratio);
+  const left=46, top=11, bottom=height-24, right=width-8, h=bottom-top;
+  const maximum=Math.max(4,...series.flatMap(data=>data[1]));
+  const magnitude=10**Math.floor(Math.log10(maximum/4));
+  const step=Math.ceil(maximum/4/magnitude)*magnitude;
+  const axis=4*step;
+  ctx.font='10px system-ui';
+  ctx.textAlign='right';
+  ctx.textBaseline='middle';
+  ctx.lineWidth=1;
+  for (let i=0;i<=4;i++) {
+    const y=bottom-h*i/4;
+    ctx.beginPath();
+    ctx.strokeStyle=cssValue('--line');
+    ctx.moveTo(left,y); ctx.lineTo(right,y); ctx.stroke();
+    ctx.fillStyle=cssValue('--muted');
+    const mark=i*step;
+    ctx.fillText(mark>=1000?(mark/1000)+'k':String(mark),left-6,y);
+  }
+  for (const [color,points] of series) {
+    const paint=cssValue(color);
+    if (labels) {
+      const group=(right-left)/Math.max(1,points.length);
+      ctx.fillStyle=paint;
+      points.forEach((point,index)=>{
+        const bar=group*.56, size=h*point/axis;
+        ctx.fillRect(left+group*(index+.5)-bar/2,bottom-size,bar,Math.max(1,size));
+      });
+    } else {
+      const size=Math.max(1,points.length-1);
+      ctx.beginPath();
+      points.forEach((point,i)=>{
+        const x=left+(right-left)*i/size, y=bottom-h*point/axis;
+        if (i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+      });
+      ctx.strokeStyle=paint;
+      ctx.lineWidth=2;
+      ctx.stroke();
+      if (points.length) {
+        ctx.beginPath();
+        ctx.arc(right,bottom-h*points.at(-1)/axis,3,0,Math.PI*2);
+        ctx.fillStyle=paint;
+        ctx.fill();
+      }
+    }
+  }
+  ctx.fillStyle=cssValue('--muted');
+  if (labels) {
+    ctx.textAlign='center';
+    labels.forEach((label,i)=>{
+      if (labels.length<=12||i%Math.ceil(labels.length/12)===0) ctx.fillText(label,left+(right-left)*(i+.5)/labels.length,height-10);
+    });
+  } else {
+    ctx.textAlign='left';
+    ctx.fillText('Earlier',left,height-10);
+    ctx.textAlign='right';
+    ctx.fillText('Now',right,height-10);
+  }
+  canvas.dataset.samples=String(series[0]?.[1].length??0);
+}
+function drawCharts() {
+  const history=lab.metrics;
+  const topic=currentTopic();
+  drawChart('throughput',[['--blue',history.map(t=>t.in)],['--cyan',history.map(t=>t.out)]]);
+  drawChart('lag-chart',[['--orange',history.map(t=>t.lag)]]);
+  if (topic) {
+    const historyForTopic=history.map(t=>topicRate(t,topic.name));
+    drawChart('topic-chart',[['--blue',historyForTopic.map(p=>p[0])],['--cyan',historyForTopic.map(p=>p[1])]]);
+  }
+  if (view.group && dataTopic(lab)) {
+    const parts=dataTopic(lab).partitionsData;
+    drawChart('partition-chart',[['--orange',parts.map(part=>lagOf(lab,dataTopic(lab),part))]],parts.map(part=>'P'+part.id));
+  }
+}
+
+function openModal(title, content, kind, data = {}, drawer = false) {
+  if (!dialog.open) view.modalOpener=document.activeElement?.id||null;
+  view.modal=kind;
+  view.modalData=data;
+  dialog.classList.toggle('drawer',drawer);
+  dialog.innerHTML='<div class="dialog-head"><h2 id="dialog-title">'+safe(title)+'</h2>'+
+    button('Close dialog','dismiss',{glyph:'close',iconOnly:true,id:'dialog-close'})+
+    '</div><div class="dialog-body">'+content+'<div id="modal-feedback" class="notice" role="status"></div></div>';
+  if (!dialog.open) dialog.showModal();
+  const first=dialog.querySelector('[autofocus]')??dialog.querySelector('input:not([type="hidden"]),textarea,select')??$('#dialog-close');
+  first?.focus({preventScroll:true});
+  updateHighlight();
+}
+function dismissModal() {
+  if (!dialog.open) return;
+  dialog.close();
+  view.modal='';
+  view.modalData={};
+  view.nextFocus=view.modalOpener;
+  view.modalOpener=null;
+}
+const formOpen = kind => '<form data-form="'+kind+'" novalidate autocomplete="off">';
+const actions = (label,style='primary',extra='') => '<div class="buttons">'+ button('Cancel','dismiss')+
+  '<button type="submit" class="button '+style+'" '+extra+'>'+safe(label)+'</button></div>';
+function readForm(form) { return Object.fromEntries(new FormData(form)); }
+function formError(form, errors) {
+  form.querySelectorAll('.error').forEach(node=>{node.textContent='';});
+  form.querySelectorAll('[aria-invalid]').forEach(node=>node.removeAttribute('aria-invalid'));
+  let first;
+  for (const [key,value] of Object.entries(errors)) {
+    const error=form.querySelector('#error-'+key);
+    const field=form.elements.namedItem(key);
+    if (error) error.textContent=value;
+    if (field) { field.setAttribute('aria-invalid','true'); first??=field; }
+  }
+  first?.focus({preventScroll:true});
+  return event('invalid','VALIDATION_FAILED',Object.values(errors).join(' '),'bad');
+}
+function advancedFields(topic, editing) {
+  return '<div class="choices">'+
+    textField('replication.factor','rf',topic.replicationFactor,'number',editing?'readonly':'min="1" max="3"','Number of broker copies')+
+    textField('min.insync.replicas','isr',topic.minInsyncReplicas,'number','min="1" max="3"')+
+    pickField('cleanup.policy','cleanup',['delete','compact'],topic.cleanupPolicy)+
+    textField('retention.ms','retention',topic.retentionMs,'number','min="-1"',retentionText(topic.retentionMs)+' · −1 = infinite')+
+    textField('max.message.bytes','max-bytes',topic.maxMessageBytes,'number','min="1"')+
+    checkBox('Schema validation','validate',topic.schemaValidation,'id="field-validate"')+'</div>';
+}
+function topicForm(topic = null) {
+  const editing=topic!==null;
+  const values=topic??DEFAULT_TOPIC;
+  return formOpen(editing?'topic-edit':'topic-add')+
+    textField('Topic name','name',topic?.name??'','text',editing?'readonly':'maxlength="249" autofocus',
+      editing?'Topic names are fixed after creation.':'Letters, numbers, periods, underscores and hyphens. Up to 249 characters.')+
+    textField('Number of partitions','partitions',values.partitions,'number',
+      'min="'+(editing?values.partitions:1)+'" max="100"',editing?'Increase partitions to expand parallelism.':'Between 1 and 100')+
+    (editing?'':button('Customize settings','topic-advanced',{id:'customize-topic',tooltip:'Show advanced settings',extra:' aria-expanded="false" aria-controls="advanced-topic"'}))+
+    '<div id="advanced-topic" '+(editing?'':'hidden')+'>'+advancedFields(values,editing)+'</div>'+
+    actions(editing?'Save settings':'Create with defaults','primary','id="topic-submit"')+'</form>';
+}
+function validateTopic(form,editing) {
+  const fields=readForm(form);
+  const existing=editing?currentTopic():null;
+  const maxOnline=online(lab);
+  const config={name:fields.name,partitions:Number(fields.partitions),replicationFactor:Number(fields.rf),
+    minInsyncReplicas:Number(fields.isr),cleanupPolicy:fields.cleanup,retentionMs:Number(fields.retention),
+    maxMessageBytes:Number(fields['max-bytes']),schemaValidation:fields.validate==='on'};
+  const errors={};
+  const integer=(field,number,min,max)=>fields[field]!==''&&Number.isSafeInteger(number)&&number>=min&&number<=max;
+  if (!/^[A-Za-z0-9._-]{1,249}$/.test(config.name)||['.','..'].includes(config.name)) errors.name='Enter a valid topic name of 1 to 249 characters.';
+  else if (!editing&&topicNamed(config.name)) errors.name='A topic with this name already exists.';
+  if (!integer('partitions',config.partitions,existing?.partitions??1,100)) errors.partitions='Enter a whole number from '+(existing?.partitions??1)+' to 100.';
+  if (!editing&&!integer('rf',config.replicationFactor,1,maxOnline)) errors.rf='Replication factor must be between 1 and '+maxOnline+' online brokers.';
+  if (!integer('isr',config.minInsyncReplicas,1,config.replicationFactor)) errors.isr='Minimum ISR must be between 1 and the replication factor.';
+  if (!integer('retention',config.retentionMs,-1,Number.MAX_SAFE_INTEGER)) errors.retention='Enter −1 for infinite retention or a non-negative whole number.';
+  if (!integer('max-bytes',config.maxMessageBytes,1,2147483647)) errors['max-bytes']='Enter a whole number from 1 to 2,147,483,647.';
+  if (editing&&existing.partitions<config.partitions&&maxOnline<existing.replicationFactor) {
+    errors.partitions='Recover enough brokers for the replication factor before adding partitions.';
+  }
+  return {config,errors};
+}
+function saveTopic(form,editing) {
+  const {config,errors}=validateTopic(form,editing);
+  if (Object.keys(errors).length) {
+    if (Object.keys(errors).some(key=>['rf','isr','retention','max-bytes'].includes(key))) showAdvanced();
+    return formError(form,errors);
+  }
+  const existing=editing?currentTopic():null;
+  if (existing) {
+    if (config.partitions>existing.partitions) {
+      const expanded=buildTopic(lab,config);
+      existing.partitionsData.push(...expanded.partitionsData.slice(existing.partitions));
+    }
+    Object.assign(existing,config);
+    if (existing.name===CELEBRATION) assign(lab);
+    retentionSweep(lab,Date.now());
+  } else {
+    lab.topics.push(buildTopic(lab,config));
+  }
+  dismissModal();
+  goTopic(config.name,editing?'Configuration':'Overview');
+  return event('topicChange',editing?'TOPIC_UPDATED':'TOPIC_CREATED',
+    config.name+' partitions='+config.partitions+' retention='+retentionText(config.retentionMs),'good',{redraw:true});
+}
+function showAdvanced() {
+  $('#advanced-topic').hidden=false;
+  const toggle=$('#customize-topic');
+  if (toggle) toggle.setAttribute('aria-expanded','true');
+  if (toggle) $('#topic-submit').textContent='Create topic';
+}
+function headerRow() {
+  return '<div class="header-row"><label>Header key<input name="header-key" maxlength="100"></label>'+
+    '<label>Header value<input name="header-value" maxlength="1000"></label>'+
+    button('Remove header','header-remove',{glyph:'close',iconOnly:true})+'</div>';
+}
+function produceForm(topic) {
+  const index=lab.sequence+1;
+  return formOpen('produce')+
+    '<div class="choices">'+textField('Key','key','','text','maxlength="300" placeholder="PAT-001"','Leave blank for round-robin')+
+    pickField('Produce as','principal',serviceAccounts.map(([name])=>[name,'User:'+name]),topic.name.startsWith('mgm.')?MDH:ADMIN)+'</div>'+
+    pickField('Acknowledgments','acks',[['all','acks=all'],['1','acks=1']],'all')+
+    '<div class="row">'+button('Use sample event','message-sample',{value:'BIRTHDAY',style:'small'})+
+    button('Use JACKPOT sample','message-sample',{value:'JACKPOT',style:'small'})+'</div>'+
+    codeField('Value (JSON)','value',json(demoValue(index,'BIRTHDAY'))) +
+    '<div><h3>Headers</h3><div id="headers">'+headerRow()+'</div>'+button('Add header','header-add',{glyph:'plus',style:'small'})+'</div>'+
+    actions('Produce')+'</form>';
+}
+function productionResult(topic, result, count = 1) {
+  if (result.issue) {
+    const [guide,error]=result.issue;
+    return event(guide,error==='Serialization error'?'SERIALIZATION_ERROR':error,error,'bad');
+  }
+  view.latestMessage={topic:topic.name,partition:result.partition,offset:result.message.offset,at:Date.now()};
+  const key=result.message.key;
+  const summary=(key?'key='+JSON.stringify(key)+' hash='+num(hashKey(key)):'key=(none) round-robin')+
+    ' → partition '+result.partition+' → offset '+result.message.offset;
+  if (result.retention) logEvent(lab,'RETENTION','topic='+topic.name+' partition='+result.partition+' cap='+CAP);
+  return event(key?'keyed':'unkeyed',count>1?'PRODUCE_BATCH':'PRODUCE',
+    'topic='+topic.name+' '+(count>1?'count='+count+' · latest ':'')+summary,'good',{redraw:true,produced:result});
+}
+function submitProduce(form) {
+  const fields=readForm(form), topic=currentTopic();
+  let value;
+  try { value=JSON.parse(fields.value); }
+  catch { return formError(form,{value:'Enter valid JSON before producing the message.'}); }
+  const headers=[];
+  for (const row of form.querySelectorAll('.header-row')) {
+    const key=row.querySelector('[name="header-key"]').value.trim(), headerValue=row.querySelector('[name="header-value"]').value;
+    if (!key&&headerValue) return event('invalid','VALIDATION_FAILED','Header keys are required when a value is set.','bad');
+    if (key) headers.push({key,value:headerValue});
+  }
+  const result=produce(lab,topic,fields.principal,fields.key,value,headers,fields.acks);
+  const response=productionResult(topic,result);
+  if (!result.issue) {
+    if (value?.eventId==='LAB-'+String(lab.sequence+1).padStart(5,'0')) lab.sequence++;
+    dismissModal();
+    clearMessageFilters();
+  }
+  return response;
+}
+function clearMessageFilters() {
+  view.messageFilters={partition:'all',offset:'',time:'',query:''};
+  view.messageLimit=50;
+  delete view.sorts.messages;
+}
+function openMessage(token) {
+  const [partition,offset]=token.split(':').map(Number);
+  const topic=currentTopic(), message=topic?.partitionsData[partition]?.messages.find(item=>item.offset===offset);
+  if (!message) return event('messages','MESSAGE_UNAVAILABLE','The message is outside the retained log.','warn');
+  openModal('Message details','<div class="row">'+pill('Partition '+partition,'neutral')+pill('Offset '+offset,'neutral')+'</div>'+
+    configs([['Topic',topic.name],['Key',message.key||'—'],['Timestamp',new Date(message.timestamp).toISOString()],['Size',num(message.bytes)+' B']])+
+    '<h3>Value</h3><pre>'+safe(json(message.value))+'</pre><h3>Headers</h3><pre>'+safe(json(message.headers))+'</pre>',
+    'message',{},true);
+  return event('messages','MESSAGE_OPENED','topic='+topic.name+' partition='+partition+' offset='+offset,'',{read:{topic:topic.name,partition,offset}});
+}
+function schemaForm(subject, preset) {
+  const evolving=Boolean(subject);
+  const version=subject?.versions.at(-1);
+  const schema=version?.schema??(preset?.endsWith('-key')?{type:'string'}:AVRO);
+  openModal(evolving?'Evolve schema':'Register schema',formOpen(evolving?'schema-evolve':'schema-register')+
+    textField('Subject','subject',subject?.subject??preset??'','text',evolving?'readonly':'maxlength="255"','Typically topic-name-value or topic-name-key')+
+    pickField('Schema type','schema-type',[['AVRO','Avro'],['JSON','JSON Schema']],version?.type??(schema.type==='string'?'JSON':'AVRO'))+
+    pickField('Compatibility','mode',SCHEMA_MODES,subject?.compatibility??'BACKWARD')+
+    (evolving?'<div class="row">'+button('Add optional field sample','schema-example',{id:'example-pass',value:'optional',style:'small'})+
+    button('Add required field sample','schema-example',{id:'example-fail',value:'required',style:'small'})+'</div>':'')+
+    codeField('Schema JSON','schema',json(schema))+
+    '<div class="buttons">'+button('Cancel','dismiss')+button('Validate','schema-validate',{id:'schema-validate'})+
+    '<button type="submit" class="button primary">Save schema</button></div></form>','schema-edit',{evolving});
+  if (evolving) $('#field-schema-type').disabled=true;
+  if (evolving) $('#field-schema-type').title='Existing subjects keep their schema type in this simulator.';
+}
+function schemaResult(form,save) {
+  const fields=readForm(form), evolving=view.modalData.evolving, existing=subjectNamed(fields.subject);
+  let candidate;
+  const errors={};
+  if (!/^[A-Za-z0-9._-]{1,255}$/.test(fields.subject)) errors.subject='Enter a valid subject name.';
+  else if (!evolving&&existing) errors.subject='This subject is already registered.';
+  try { candidate=JSON.parse(fields.schema); }
+  catch { errors.schema='Enter valid JSON for the schema.'; }
+  if (Object.keys(errors).length) return formError(form,errors);
+  form.querySelectorAll('.error').forEach(node=>{node.textContent='';});
+  form.querySelectorAll('[aria-invalid]').forEach(node=>node.removeAttribute('aria-invalid'));
+  const type=existing?.versions.at(-1)?.type??fields['schema-type'];
+  const malformed=validateSchema(type,candidate);
+  if (malformed) return formError(form,{schema:malformed});
+  const previous=existing?.versions.at(-1);
+  const known=new Set(previous?fieldsOf(type,previous.schema).map(field=>field.name):[]);
+  const added=fieldsOf(type,candidate).filter(field=>!known.has(field.name));
+  const details={subject:fields.subject,mode:fields.mode,addedDefault:added.some(field=>has(field,'default')),addedRequired:added.some(field=>!has(field,'default'))};
+  const incompatible=compatibility(previous,candidate,fields.mode);
+  if (incompatible) {
+    return event('schemaFail','SCHEMA_INCOMPATIBLE',
+      'Schema being registered is incompatible with an earlier schema ('+fields.mode+'). '+incompatible,'bad',{...details,schemaFail:true});
+  }
+  if (save) {
+    const version={version:existing?previous.version+1:1,id:++lab.schemaId,type,schema:candidate};
+    if (existing) {
+      existing.compatibility=fields.mode;
+      existing.versions.push(version);
+    } else {
+      lab.subjects.push({subject:fields.subject,compatibility:fields.mode,versions:[version]});
+    }
+    dismissModal();
+    goPage('schemas');
+    view.subject=fields.subject;
+    view.version=version.version;
+    return event('schemaPass','SCHEMA_SAVED',fields.subject+' version='+version.version+' · compatible ('+fields.mode+')','good',
+      {...details,schemaPass:true,redraw:true});
+  }
+  return event('schemaPass','SCHEMA_VALIDATED','Compatible ('+fields.mode+').','good',{...details,schemaPass:true});
+}
+function connectorDetail(name) {
+  const connector=lab.connectors.find(item=>item.name===name);
+  openModal(connector.name,'<div class="row">'+pill(connector.status)+'<span>'+safe(connector.plugin)+' · '+safe(connector.type)+'</span></div>'+
+    configs([['Topic',connector.config.topic],['Tasks',connector.tasks.length],['Processed',connector.processed]])+
+    '<h3>Task '+connector.tasks[0].id+'</h3>'+pill(connector.tasks[0].status)+
+    (connector.tasks[0].trace?'<pre>'+safe(connector.tasks[0].trace)+'</pre>':'')+
+    '<div class="row">'+
+    button('Pause','connector-state',{value:'pause',disabled:connector.status!=='RUNNING'?'Only a running connector can be paused.':undefined})+
+    button('Resume','connector-state',{value:'resume',disabled:connector.status!=='PAUSED'?'Only a paused connector can resume.':undefined})+
+    button('Restart','connector-state',{value:'restart'})+
+    button('View config JSON','connector-config')+button('Delete connector','connector-delete',{style:'danger'})+'</div>'+
+    (connector.type==='source'?'<h3>SIMULATOR CONTROL</h3>'+button(connector.dbFailure?'Fix DB connection':'Inject DB connection failure','connector-state',
+      {value:connector.dbFailure?'fix':'fail',style:connector.dbFailure?'primary':'danger'}):''),'connector',{name},true);
+}
+function connectorWizard(stage, data = {}) {
+  const heading='Add connector';
+  if (stage===1) {
+    openModal(heading,'<p>Choose a connector plugin.</p><div class="list-stack">'+Object.entries(PLUGINS).map(([name,[type,description]])=>
+      '<div class="list-card"><div><h3>'+safe(name)+'</h3><p>'+safe(description)+'</p></div>'+button('Select '+name,'connector-plugin',{value:name,style:'small'})+'</div>').join('')+
+      '</div><div class="buttons">'+button('Cancel','dismiss')+'</div>','connector-plugin');
+    return;
+  }
+  if (stage===2) {
+    const defaults=data.config??{url:'',topic:CELEBRATION,poll:1000,keyColumn:''};
+    openModal(heading,'<p>'+safe(data.plugin)+'</p>'+formOpen('connector-config')+
+      textField('Connector name','name',data.name??'','text','maxlength="120"')+
+      textField('Connection URL','url',defaults.url,'text','maxlength="500"','Use a fictional URL for this local simulation.')+
+      pickField('Topic','topic',lab.topics.filter(t=>!t.internal).map(t=>t.name),defaults.topic)+
+      '<div class="choices">'+textField('Poll interval (ms)','poll',defaults.poll,'number','min="1"')+
+      textField('Key column','key-column',defaults.keyColumn,'text','maxlength="120"')+'</div>'+
+      '<div class="buttons">'+button('Back','connector-add')+button('Cancel','dismiss')+
+      '<button type="submit" class="button primary">Review configuration</button></div></form>','connector-setup',data);
+    return;
+  }
+  openModal('Review connector configuration','<pre>'+safe(json({name:data.name,plugin:data.plugin,...data.config}))+'</pre>'+
+    '<div class="buttons">'+button('Back','connector-back')+button('Cancel','dismiss')+
+    button('Launch','connector-launch',{style:'primary'})+'</div>','connector-review',data);
+}
+function connectorStatus(connector,status,trace = '') {
+  connector.status=status;
+  for (const task of connector.tasks) { task.status=status; task.trace=trace; }
+}
+function connectorState(action) {
+  const connector=lab.connectors.find(item=>item.name===view.modalData.name);
+  if (action==='fail') { connector.dbFailure=true; connectorStatus(connector,'FAILED','java.sql.SQLException: Connection refused'); }
+  if (action==='fix') connector.dbFailure=false;
+  if (action==='pause') connectorStatus(connector,'PAUSED');
+  if (action==='restart'||action==='resume') {
+    connector.dbFailure?connectorStatus(connector,'FAILED','java.sql.SQLException: Connection refused'):connectorStatus(connector,'RUNNING');
+  }
+  connectorDetail(connector.name);
+  const guide=connector.status==='FAILED'||action==='fix'?'connectorFail':'connect';
+  return event(guide,'CONNECTOR_'+action.toUpperCase(),connector.name+' · '+connector.status+
+    (action==='fix'?' · connection restored. Select Restart.':''),connector.status==='FAILED'?'warn':'good',{redraw:true});
+}
+function offsetForm() {
+  const stopped=!lab.group.running&&lab.group.state==='Empty';
+  openModal('Reset offsets',(stopped?'':notice('Consumer group must be Empty before offsets can be reset. Stop the consumer and try again.','bad'))+
+    formOpen('reset-offsets')+pickField('Reset to','offset-mode',[
+      ['earliest','Earliest'],['latest','Latest'],['specific','Specific offset'],['time','By time']
+    ],'earliest')+
+    '<div id="specific-offset" hidden>'+textField('Offset','offset',0,'number','min="0"')+'</div>'+
+    '<div id="time-offset" hidden>'+textField('Start time','offset-time',dateValue(Date.now()),'datetime-local')+'</div>'+
+    '<div class="buttons">'+button('Cancel','dismiss')+
+    '<button type="submit" class="button primary" '+(stopped?'':'disabled title="Consumer group must be Empty."')+'>Apply reset</button></div></form>',
+    'reset-offsets');
+  return stopped?event('commit','OFFSET_RESET_OPENED','Choose a new committed offset.'):
+    event('commit','OFFSET_RESET_BLOCKED','Consumer group must be Empty before offsets can be reset.','bad');
+}
+function saveOffsets(form) {
+  if (lab.group.state!=='Empty') return event('commit','OFFSET_RESET_BLOCKED','Consumer group must be Empty before offsets can be reset.','bad');
+  const fields=readForm(form), mode=fields['offset-mode'], topic=dataTopic(lab);
+  if (!topic) return event('commit','OFFSET_RESET_BLOCKED','The celebration topic is unavailable.','warn');
+  const offset=Number(fields.offset), time=new Date(fields['offset-time']).getTime();
+  if (mode==='specific'&&(!Number.isSafeInteger(offset)||offset<0||fields.offset==='')) return formError(form,{offset:'Enter a non-negative whole offset.'});
+  if (mode==='time'&&!Number.isFinite(time)) return formError(form,{'offset-time':'Choose a valid date and time.'});
+  for (const part of topic.partitionsData) {
+    const start=firstOffset(part);
+    const byTime=()=>part.messages.find(message=>message.timestamp>=time)?.offset??part.nextOffset;
+    lab.group.committedOffsets[offsetKey(topic,part)]=mode==='earliest'?start:mode==='latest'?part.nextOffset:
+      mode==='specific'?bounded(offset,start,part.nextOffset):byTime();
+  }
+  dismissModal();
+  return event('commit','OFFSETS_RESET','group='+GROUP+' to='+mode+' lag='+totalLag(),'good',{redraw:true});
+}
+function aclForm() {
+  openModal('Add ACL',formOpen('acl')+
+    pickField('Principal','principal',serviceAccounts.map(([name])=>[name,'User:'+name]),MULE)+
+    '<div class="choices">'+pickField('Resource type','resource-type',['TOPIC','GROUP'],'TOPIC')+
+    textField('Resource name','resource-name',CELEBRATION,'text','maxlength="249"')+
+    pickField('Pattern','pattern',['LITERAL','PREFIXED'],'LITERAL')+
+    pickField('Operation','operation',['READ','WRITE','DESCRIBE','ALL'],'READ')+
+    pickField('Permission','permission',['ALLOW','DENY'],'ALLOW')+'</div>'+actions('Add ACL')+'</form>','acl');
+}
+function saveAcl(form) {
+  const fields=readForm(form), name=fields['resource-name'].trim();
+  if (!/^(?:[A-Za-z0-9._-]{1,249}|\*)$/.test(name)) return formError(form,{'resource-name':'Enter a resource name or the literal wildcard *.'});
+  const principal=fields.principal, type=fields['resource-type'], pattern=fields.pattern, operation=fields.operation, permission=fields.permission;
+  if (lab.acls.some(rule=>rule.principal==='User:'+principal&&rule.resourceType===type&&rule.name===name&&
+      rule.pattern===pattern&&rule.operation===operation&&rule.permission===permission)) return formError(form,{'resource-name':'This exact ACL already exists.'});
+  addRule(lab,principal,type,name,pattern,operation,permission);
+  dismissModal();
+  return event('security','ACL_ADDED',['User:'+principal,type,name,permission,operation].join(' '),'good',{redraw:true});
+}
+function glossaryModal(term = '') {
+  const entry=has(glossary,term)?glossary[term]:null;
+  const content=entry?'<p lang="'+(state.language==='zh'?'zh-Hant':'en')+'">'+safe(tr(...entry))+'</p>'+
+    '<div class="buttons">'+button(tr('Browse glossary','瀏覽詞彙表'),'glossary')+'</div>':
+    '<div class="list-stack">'+Object.keys(glossary).sort((a,b)=>a.localeCompare(b)).map(name=>
+      '<div class="list-card">'+link(name,'glossary',name)+'</div>').join('')+'</div>';
+  openModal(entry?term:tr('Glossary','詞彙表'),content,'glossary');
+}
+function lessonsModal() {
+  const rows=lessons.map((lesson,i)=>{
+    const active=lab.lesson.active===i, result=lab.lesson.results[i];
+    return '<div class="list-card"><div><h3>'+safe(lesson.title)+'</h3><p>'+lesson.steps.length+
+      (lesson.steps.length===1?' step':' steps')+'</p></div><div class="row">'+
+      (result?pill(result):'')+button(active?'Resume lesson':result?'Replay lesson':'Start lesson','lesson-start',
+        {value:i,style:'small '+(active?'primary':''),extra:' aria-label="'+(active?'Resume':result?'Replay':'Start')+' '+safe(lesson.title)+'"'})+'</div></div>';
+  });
+  const completed=Object.values(lab.lesson.results).filter(result=>result==='Completed').length;
+  openModal('Guided lessons','<p>'+completed+' of 10 lessons completed</p><div class="list-stack">'+rows.join('')+'</div>','lessons');
+}
+const scenarios = {
+  one:['Broker down','Brokers and Partitions show leader changes and reduced ISR.','brokerDown','brokers'],
+  two:['2 brokers down','Two lost brokers reject acks=all writes to the celebration topic.','replicas','topics'],
+  stopped:['Consumer stopped','The group stops and lag builds as traffic continues.','stopped','consumers'],
+  schema:['Schema mismatch','A simulated bad payload fails the linked schema check.','serialization','topics'],
+  acl:['ACL removed','MuleSoft loses READ access to the topic.','auth','security'],
+  connector:['Connector failed','The JDBC source task stops polling MDH.','connectorFail','connect'],
+  disk:['Disk full','Broker 1 runs low on space and evicts retained records.','disk','brokers']
+};
+function scenarioMenu() {
+  openModal('SIMULATOR CONTROL','<div class="list-stack">'+Object.entries(scenarios).map(([id,[title,detail]])=>
+    '<div class="list-card"><div><h3>'+safe(title)+'</h3><p>'+safe(detail)+'</p></div><div class="row">'+
+    button(lab.activeScenarios[id]?'Recover':'Inject','scenario-toggle',{value:id,style:'small '+(lab.activeScenarios[id]?'primary':'danger'),
+      extra:' aria-label="'+(lab.activeScenarios[id]?'Recover ':'Inject ')+safe(title)+'"'})+
+    button('Inspect','scenario-inspect',{value:id,style:'small',extra:' aria-label="Inspect '+safe(title)+'"'})+
+    '</div></div>').join('')+'</div>','scenarios');
+}
+function scenarioFault(id) {
+  const active=lab.activeScenarios[id];
+  const [title,,guide]=scenarios[id];
+  const recovering=Boolean(active);
+  const demo=dataTopic(lab);
+  const connector=lab.connectors.find(item=>item.name==='jdbc-source-mdh-celebration');
+  if (!recovering&&(['two','schema'].includes(id)&&!demo||id==='connector'&&!connector)) {
+    return event('invalid','SCENARIO_UNAVAILABLE','Restore the demo topic or source with Reset Lab before using this scenario.','warn');
+  }
+  if (recovering) delete lab.activeScenarios[id];
+  else lab.activeScenarios[id]={};
+  let detail=title;
+  if (id==='one'||id==='two') {
+    lab.brokerBaseline??=lab.brokers.map(broker=>broker.status);
+    changeBroker(lab,2,lab.activeScenarios.one||lab.activeScenarios.two?'Offline':lab.brokerBaseline[1]);
+    changeBroker(lab,3,lab.activeScenarios.two?'Offline':lab.brokerBaseline[2]);
+    if (!lab.activeScenarios.one&&!lab.activeScenarios.two) delete lab.brokerBaseline;
+    detail+=' · URP='+urp(lab);
+    if (!recovering&&id==='two') {
+      const tryWrite=produce(lab,demo,MDH,'PAT-001',demoValue(++lab.sequence,'JACKPOT'),[]);
+      if (tryWrite.issue) detail+=' · '+tryWrite.issue[1];
+    }
+  }
+  if (id==='stopped') {
+    if (recovering) {
+      const failure=startConsumer(lab);
+      if (failure) { detail+=' · '+failure; lab.activeScenarios[id]=active; }
+    } else { stopConsumer(lab); lab.traffic=true; }
+  }
+  if (id==='schema') {
+    if (recovering) {
+      if (demo) demo.schemaValidation=active.validation;
+      lab.schemaFault=false;
+    } else {
+      lab.activeScenarios[id].validation=demo.schemaValidation;
+      lab.schemaFault=true;
+      demo.schemaValidation=true;
+      const badRecord=produce(lab,demo,MDH,'PAT-001',null,[]);
+      if (badRecord.issue) detail+=' · '+badRecord.issue[1];
+    }
+  }
+  if (id==='acl') {
+    if (recovering) {
+      lab.acls=lab.acls.filter(rule=>rule.id!==active.deny);
+      for (const rule of active.removed) if (!lab.acls.some(item=>item.principal===rule.principal&&item.resourceType===rule.resourceType&&
+          item.name===rule.name&&item.pattern===rule.pattern&&item.operation===rule.operation&&item.permission===rule.permission)) lab.acls.push(rule);
+      const failure=startConsumer(lab);
+      if (failure) detail+=' · '+failure;
+    } else {
+      const removed=lab.acls.filter(rule=>rule.principal==='User:'+MULE&&rule.resourceType==='TOPIC'&&rule.name===CELEBRATION&&
+        rule.operation==='READ'&&rule.permission==='ALLOW'&&rule.pattern==='LITERAL');
+      lab.acls=lab.acls.filter(rule=>!removed.includes(rule));
+      const deny=authorized(lab,MULE,'TOPIC',CELEBRATION,'READ');
+      if (deny) addRule(lab,MULE,'TOPIC',CELEBRATION,'LITERAL','READ','DENY');
+      lab.activeScenarios[id]={removed,deny:deny?lab.ruleId:null};
+      detail+=' · '+startConsumer(lab);
+    }
+  }
+  if (id==='connector'&&connector) {
+    connector.dbFailure=!recovering;
+    connectorStatus(connector,recovering?'RUNNING':'FAILED',recovering?'':'java.sql.SQLException: Connection refused');
+    detail+=' · '+connector.status;
+  }
+  if (id==='disk') {
+    lab.diskFull=!recovering;
+    if (!recovering) {
+      let count=0;
+      for (const topic of lab.topics) for (const part of topic.partitionsData) {
+        if (!part.replicas.includes(1)) continue;
+        const removed=Math.ceil(part.messages.length*.3);
+        part.messages.splice(0,removed);
+        count+=removed;
+      }
+      detail+=' · '+count+' old records evicted';
+    }
+  }
+  scenarioMenu();
+  const recoveryGuide={one:'recovered',two:'recovered',stopped:'consumers',schema:'schemas',
+    acl:'security',connector:'connect',disk:'topicChange'}[id];
+  const failure=Boolean(recovering&&['stopped','acl'].includes(id)&&lab.group.lastError);
+  return event(failure?'auth':recovering?recoveryGuide:guide,
+    failure?'SCENARIO_RECOVERY_BLOCKED':recovering?'SCENARIO_RECOVERED':'SCENARIO_INJECTED',detail,
+    failure?'bad':recovering?'good':'warn',{redraw:true,authFailed:id==='acl'&&!recovering});
+}
+
+function event(key,code,summary='',severity='',extras={}) {
+  return {key,code,summary,severity,...extras};
+}
+function automatic(key,summary,severity,code) {
+  lastGuide={key,summary,severity};
+  logEvent(lab,code,summary,severity);
+}
+function goPage(page) {
+  if (view.page!==page||view.topic||view.subject||view.group) {
+    view.nextFocus='main';
+  }
+  view.page=page;
+  view.topic='';
+  view.subject='';
+  view.group=false;
+}
+function goTopic(name,tab='Overview') {
+  goPage('topics');
+  view.topic=name;
+  view.tab=tab;
+  delete view['topic-version-key'];
+  delete view['topic-version-value'];
+  clearMessageFilters();
+}
+function goEnvironment(env, page) {
+  state.env=env;
+  lab=env==='mgm-prd'?state.production:state.uat;
+  lessonMessage=null;
+  goPage(page);
+}
+function focusToken() {
+  const active=document.activeElement;
+  const id=active?.id;
+  return id ? {id,selection:active instanceof HTMLTextAreaElement||active instanceof HTMLInputElement ?
+    [active.selectionStart,active.selectionEnd] : null} : null;
+}
+function restoreFocus(token) {
+  if (!token||document.activeElement?.id===token.id) return;
+  const target=document.getElementById(token.id);
+  if (!target||dialog.open&&!dialog.contains(target)) return;
+  target.focus({preventScroll:true});
+  if (token.selection?.[0]!=null&&typeof target.setSelectionRange==='function') target.setSelectionRange(...token.selection);
+}
+function renderAll() {
+  document.documentElement.dataset.theme=state.theme;
+  renderBanner();
+  renderTop();
+  renderPipeline();
+  renderPage();
+  renderGuide();
+}
+function toast(message,severity) {
+  const element=$('#toast');
+  element.textContent=message;
+  element.className='toast notice '+severity;
+  element.hidden=!message;
+  toastUntil=Date.now()+5200;
+}
+function finish(outcome, inputOnly = false) {
+  const focus=focusToken();
+  lastGuide=outcome.summaryForGuide===undefined?outcome:{...outcome,summary:outcome.summaryForGuide};
+  logEvent(lab,outcome.code,outcome.summary,outcome.severity);
+  const advanced=!outcome.skipCheck&&checkLesson(outcome);
+  if (dialog.open&&outcome.severity&&!inputOnly) {
+    const feedback=$('#modal-feedback');
+    feedback.textContent=outcome.summary;
+    feedback.className='notice '+outcome.severity;
+  }
+  if (advanced && lessonMessage) {
+    toast(lessonMessage.title+' · '+(lessonMessage.skipped?tr('Finished with skipped steps','部分步驟已跳過'):tr('Completed','已完成')),'good');
+  } else if (outcome.severity&&!inputOnly) {
+    toast(outcome.summary,outcome.severity);
+  }
+  if (outcome.redraw) renderAll(); else {
+    if (!inputOnly) renderPipeline();
+    renderGuide();
+  }
+  if (view.nextFocus==='main'&&!dialog.open) window.scrollTo(0,0);
+  const next=view.nextFocus?{id:view.nextFocus}:focus;
+  view.nextFocus=null;
+  restoreFocus(next);
+  if (!inputOnly) persist();
+}
+function toggleConsumer() {
+  if (lab.group.running) {
+    stopConsumer(lab);
+    return event('stopped','CONSUMER_STOPPED',GROUP+' · Empty','warn',{redraw:true});
+  }
+  const error=startConsumer(lab);
+  return error?event('auth',error,error,'bad',{redraw:true,authFailed:true}):
+    event('consumers','CONSUMER_STARTED',GROUP+' · Stable','good',{redraw:true});
+}
+function changeMembers(delta) {
+  const baseline=assignmentKey();
+  lab.group.count=bounded(lab.group.count+delta,1,8);
+  lab.group.state='Rebalancing';
+  lab.group.rebalanceUntil=lab.clock+3000;
+  lab.group.members=[];
+  return event('rebalance','REBALANCE_STARTED','group='+GROUP+' target members='+lab.group.count,'warn',
+    {addMember:delta>0,assignment:baseline,redraw:true});
+}
+function runSql() {
+  const sql=$('#sql-editor').value;
+  view.sql=sql;
+  const query=parseQuery(sql);
+  if (!query) {
+    lab.query={error:"Simulator supports limited SQL. Try the built-in SELECT, equality WHERE, CREATE STREAM, or windowed count examples."};
+    return event('sql','SQL_UNSUPPORTED',lab.query.error,'warn',{redraw:true});
+  }
+  if (query.topic) {
+    if (topicNamed(query.topic)) {
+      lab.query={error:'Output topic '+query.topic+' already exists. Choose a new stream name.'};
+      return event('sql','STREAM_TOPIC_EXISTS',lab.query.error,'warn',{redraw:true});
+    }
+    if (!online(lab)) return event('sql','STREAM_UNAVAILABLE','Recover a broker before creating the output topic.','bad');
+    const rf=online(lab);
+    lab.topics.push(buildTopic(lab,{...DEFAULT_TOPIC,name:query.topic,partitions:6,replicationFactor:rf,minInsyncReplicas:Math.min(2,rf)}));
+    lab.streams.push(query);
+    for (const record of messagesOf(dataTopic(lab)).sort((a,b)=>a.timestamp-b.timestamp||a.offset-b.offset)) copyToStream(lab,query,record);
+  }
+  lab.query=query;
+  return event('sql',query.topic?'STREAM_CREATED':'QUERY_STARTED',query.topic?'Output topic '+query.topic:'Streaming results active.','good',{redraw:true});
+}
+function exportMessages() {
+  const recent=messagesOf(dataTopic(lab)).sort((a,b)=>b.timestamp-a.timestamp||b.offset-a.offset).slice(0,20).reverse();
+  const url=URL.createObjectURL(new Blob([json(recent)],{type:'application/json'}));
+  const anchor=document.createElement('a');
+  anchor.href=url;
+  anchor.download='celebration-events.json';
+  document.body.append(anchor);
+  anchor.click();
+  anchor.remove();
+  requestAnimationFrame(()=>URL.revokeObjectURL(url));
+  return event('integration','EVENTS_EXPORTED',recent.length+' celebration events','good');
+}
+function resetLab() {
+  dismissModal();
+  try {
+    for (const key of Object.keys(localStorage)) if (key.startsWith('cfsim_')) localStorage.removeItem(key);
+  } catch { /* Continue resetting the in-memory lab if storage is disabled. */ }
+  state=makeState();
+  lab=state.production;
+  goPage('overview');
+  view.internal=false;
+  view.security='ACLs';
+  view.filters={};
+  view.sorts={};
+  view.guideTab='what';
+  view.latestMessage=null;
+  view.sql=null;
+  lessonMessage=null;
+  clearMessageFilters();
+  return event('reset','LAB_RESET','Demo state restored.','good',{redraw:true});
+}
+function perform(action,value,element) {
+  switch (action) {
+    case 'page': {
+      goPage(value);
+      return event(value==='environments'?'environments':value,'OPEN_PAGE',pageName(value),'',{redraw:true,page:value});
+    }
+    case 'env-card':
+      goEnvironment(value,'clusters');
+      return event('environments','OPEN_ENVIRONMENT',value,'',{redraw:true});
+    case 'theme':
+      state.theme=state.theme==='dark'?'light':'dark';
+      return event('ui','THEME_CHANGED',state.theme,'',{redraw:true});
+    case 'guide-toggle':
+      state.guideOpen=!state.guideOpen;
+      return event('ui','GUIDE_TOGGLED',state.guideOpen?'expanded':'collapsed');
+    case 'guide-tab':
+      view.guideTab=value;
+      return event(guideText[lastGuide.key]?lastGuide.key:'ui','GUIDE_TAB',value,'',{summaryForGuide:lastGuide.summary});
+    case 'glossary':
+      glossaryModal(value);
+      return event(lastGuide.key,'GLOSSARY_OPENED',value||'Glossary');
+    case 'dismiss':
+      dismissModal();
+      return event(guideText[view.page]?view.page:'ui','DIALOG_CLOSED','Dialog closed.');
+    case 'integration':
+      state.integration=!state.integration;
+      return event('integration','INTEGRATION_VIEW',state.integration?'shown':'hidden','',{redraw:true});
+    case 'export':
+      return exportMessages();
+    case 'traffic':
+      lab.traffic=!lab.traffic;
+      return event('traffic',lab.traffic?'TRAFFIC_STARTED':'TRAFFIC_STOPPED',CELEBRATION,'good',{redraw:true});
+    case 'broker-toggle': {
+      const broker=lab.brokers.find(b=>b.id===Number(value));
+      const failure=broker.status==='Online';
+      const moved=changeBroker(lab,broker.id,failure?'Offline':'Online');
+      const guide=failure?(online(lab)<2?'replicas':'brokerDown'):'recovered';
+      return event(guide,failure?'BROKER_OFFLINE':'BROKER_RECOVERED','broker='+value+' leaders changed='+moved+' URP='+urp(lab),
+        failure?'warn':'good',{redraw:true});
+    }
+    case 'topic':
+      goTopic(value);
+      return event('topics','TOPIC_OPENED',value,'',{redraw:true});
+    case 'topic-tab':
+      view.tab=value;
+      return event(({Messages:'messages',Partitions:'partitions',Configuration:'topicChange',Schema:'schemas',Consumers:'consumers'})[value]??'topics',
+        'TOPIC_TAB',view.topic+' · '+value,'',{redraw:true,isr:value==='Partitions'&&view.topic===CELEBRATION});
+    case 'topic-add':
+      openModal('Add topic',topicForm(),'topic');
+      return event('topics','TOPIC_WIZARD_OPENED','Configure a new topic.');
+    case 'topic-edit':
+      openModal('Edit topic settings',topicForm(currentTopic()),'topic');
+      return event('topicChange','TOPIC_EDIT_OPENED',view.topic);
+    case 'topic-advanced':
+      showAdvanced();
+      return event('topicChange','ADVANCED_SETTINGS_SHOWN','Replication, cleanup and retention settings.');
+    case 'topic-delete':
+      openModal('Delete topic',notice('Deleting the topic removes its messages from this lab.','warn')+
+        formOpen('topic-delete')+textField('Type the topic name to confirm','confirm','','text','autofocus',value)+actions('Delete topic','danger')+'</form>',
+        'delete-topic',{topic:value});
+      return event('topics','DELETE_CONFIRMATION_OPENED',value,'warn');
+    case 'produce-open':
+      openModal('Produce a new message',produceForm(currentTopic()),'produce');
+      return event('messages','PRODUCER_OPENED',view.topic);
+    case 'message-sample': {
+      const form=dialog.querySelector('form');
+      form.elements.key.value ||= 'PAT-001';
+      form.elements.value.value=json(demoValue(lab.sequence+1,value));
+      return event('messages','SAMPLE_PAYLOAD_LOADED',value);
+    }
+    case 'header-add':
+      $('#headers').insertAdjacentHTML('beforeend',headerRow());
+      $('#headers .header-row:last-child input').focus();
+      return event('messages','HEADER_ROW_ADDED','Enter a key and value.');
+    case 'header-remove':
+      element.closest('.header-row').remove();
+      return event('messages','HEADER_ROW_REMOVED','Header removed.');
+    case 'produce-load': {
+      const topic=currentTopic(), principal=topic.name.startsWith('mgm.')?MDH:ADMIN;
+      let last, written=0;
+      for (let i=0;i<100;i++) {
+        const seq=++lab.sequence;
+        const result=produce(lab,topic,principal,'PAT-'+String(seq%30+1).padStart(3,'0'),demoValue(seq),[{key:'source',value:'LAB-BATCH'}]);
+        if (result.issue) {
+          if (!last) return productionResult(topic,result);
+          const outcome=productionResult(topic,last,written);
+          outcome.summary+=' · stopped at '+result.issue[1];
+          return outcome;
+        }
+        last=result;
+        written++;
+      }
+      clearMessageFilters();
+      return productionResult(topic,last,written);
+    }
+    case 'message':
+      return openMessage(value);
+    case 'messages-more':
+      view.messageLimit+=50;
+      return event('messages','MESSAGE_PAGE_EXPANDED','limit='+view.messageLimit,'',{redraw:true});
+    case 'messages-clear':
+      clearMessageFilters();
+      return event('messages','MESSAGE_FILTERS_CLEARED','All retained messages.','',{redraw:true});
+    case 'sort': {
+      const [id,index]=value.split(':');
+      const column=Number(index), current=view.sorts[id];
+      view.sorts[id]={column,direction:current?.column===column?-current.direction:1};
+      return event(guideText[view.page]?view.page:'ui','TABLE_SORTED',id+' · '+element.getAttribute('aria-label')+
+        (view.sorts[id].direction===1?' ↑':' ↓'),'',{redraw:true});
+    }
+    case 'group':
+      goPage('consumers');
+      view.group=true;
+      return event('consumers','GROUP_OPENED',GROUP,'',{redraw:true,assignmentSeen:true});
+    case 'consumer-toggle':
+      return toggleConsumer();
+    case 'member-add':
+      return changeMembers(1);
+    case 'member-remove':
+      return changeMembers(-1);
+    case 'inspect-assignments':
+      openModal('Member assignments','<div class="list-stack">'+lab.group.members.map(member=>'<div class="list-card"><h3>'+
+        safe(member.clientId)+'</h3><code>'+safe(member.assignedPartitions.join(', ')||'—')+'</code></div>').join('')+'</div>',
+        'assignments');
+      return event('rebalance','ASSIGNMENTS_INSPECTED',assignmentKey()||lab.group.state,'',{assignmentSeen:true});
+    case 'offsets-open':
+      return offsetForm();
+    case 'schema':
+      goPage('schemas');
+      view.subject=value;
+      view.version=subjectNamed(value).versions.at(-1).version;
+      return event('schemas','SUBJECT_OPENED',value,'',{redraw:true});
+    case 'schema-add':
+      schemaForm(null,value);
+      return event('schemas','SCHEMA_REGISTRATION_OPENED',value||'New subject');
+    case 'schema-evolve':
+      schemaForm(subjectNamed(value));
+      return event('schemas','SCHEMA_EDITOR_OPENED',value);
+    case 'schema-version':
+      view.version=Number(value);
+      return event('schemas','SCHEMA_VERSION_SELECTED','version='+value,'',{redraw:true});
+    case 'schema-example': {
+      const subject=subjectNamed($('#field-subject').value), version=subject.versions.at(-1);
+      const schema=structuredClone(version.schema);
+      const optional=value==='optional';
+      const base=optional?'campaign':'requiredField';
+      const names=new Set(fieldsOf(version.type,schema).map(field=>field.name));
+      let name=base, i=2;
+      while (names.has(name)) name=base+(i++);
+      if (version.type==='AVRO') schema.fields.push({name,type:'string',...(optional?{default:''}:{})});
+      else {
+        schema.properties={...schema.properties,[name]:{type:'string'}};
+        if (!optional) schema.required=[...(schema.required??[]),name];
+      }
+      $('#field-schema').value=json(schema);
+      return event('schemas','SCHEMA_SAMPLE_LOADED',name+(optional?' · with default':' · without default'));
+    }
+    case 'schema-validate':
+      return schemaResult(dialog.querySelector('form'),false);
+    case 'connector-add':
+      connectorWizard(1);
+      return event('connect','CONNECTOR_WIZARD_OPENED','Choose a plugin.');
+    case 'connector-plugin':
+      connectorWizard(2,{plugin:value});
+      return event('connect','CONNECTOR_PLUGIN_SELECTED',value);
+    case 'connector-back':
+      connectorWizard(2,view.modalData);
+      return event('connect','CONNECTOR_CONFIG_OPENED','Edit connector configuration.');
+    case 'connector-launch': {
+      const data=view.modalData;
+      lab.connectors.push(newConnector(data.name,data.plugin,data.config));
+      dismissModal();
+      return event('connect','CONNECTOR_LAUNCHED',data.name+' · RUNNING','good',{redraw:true});
+    }
+    case 'connector':
+    case 'connector-detail':
+      connectorDetail(value);
+      return event('connect','CONNECTOR_OPENED',value);
+    case 'connector-state':
+      return connectorState(value);
+    case 'connector-config': {
+      const name=view.modalData.name, item=lab.connectors.find(connector=>connector.name===name);
+      openModal('Connector configuration','<pre>'+safe(json(item.config))+'</pre><div class="buttons">'+
+        button('Back to connector','connector-detail',{value:name})+'</div>','connector-config',{name},true);
+      return event('connect','CONNECTOR_CONFIG_VIEWED',name);
+    }
+    case 'connector-delete': {
+      const name=view.modalData.name;
+      openModal('Delete connector','<p>Remove <b>'+safe(name)+'</b> from this simulated cluster?</p><div class="buttons">'+button('Cancel','connector-detail',{value:name})+
+        button('Delete connector','connector-remove',{value:name,style:'danger'})+'</div>','connector-delete',{name});
+      return event('connect','CONNECTOR_DELETE_CONFIRMATION',name,'warn');
+    }
+    case 'connector-remove':
+      lab.connectors=lab.connectors.filter(connector=>connector.name!==value);
+      dismissModal();
+      return event('connect','CONNECTOR_DELETED',value,'good',{redraw:true});
+    case 'sql-example':
+      view.sql=queryExamples[value][1];
+      $('#sql-editor').value=view.sql;
+      return event('sql','SQL_EXAMPLE_LOADED',queryExamples[value][0]);
+    case 'sql-run':
+      return runSql();
+    case 'sql-stop':
+      lab.query=null;
+      return event('sql','QUERY_STOPPED','Live results stopped. Created streams continue feeding their output topics.','',{redraw:true});
+    case 'security-tab':
+      view.security=value;
+      return event('security','SECURITY_TAB',value,'',{redraw:true});
+    case 'acl-add':
+      aclForm();
+      return event('security','ACL_FORM_OPENED','Choose identity, resource and operation.');
+    case 'acl-remove': {
+      const rule=lab.acls.find(item=>item.id===Number(value));
+      openModal('Remove ACL','<p>Remove <b>'+safe(rule.operation+' '+rule.permission)+'</b> for '+safe(rule.principal)+' on '+safe(rule.name)+'?</p>'+
+        '<div class="buttons">'+button('Cancel','dismiss')+button('Remove ACL','acl-delete-confirm',{value,style:'danger'})+'</div>','acl-remove');
+      return event('security','ACL_REMOVE_CONFIRMATION',rule.principal+' · '+rule.name);
+    }
+    case 'acl-delete-confirm': {
+      const removed=lab.acls.find(rule=>rule.id===Number(value));
+      lab.acls=lab.acls.filter(rule=>rule.id!==Number(value));
+      const error=lab.group.running?consumerError(lab):'';
+      if (error) stopConsumer(lab,error);
+      dismissModal();
+      return event(error?'auth':'security','ACL_REMOVED',removed.principal+' · '+removed.name+(error?' · '+error:''),'warn',{redraw:true});
+    }
+    case 'api-open':
+      openModal('Create API key',formOpen('api')+pickField('Service account','owner',serviceAccounts.map(([name])=>name),MULE)+
+        '<p>Scope · Cluster '+safe(lab.id)+'</p>'+actions('Create API key')+'</form>','api');
+      return event('api','API_KEY_FORM_OPENED',lab.id);
+    case 'scenarios':
+      scenarioMenu();
+      return event('ui','SIMULATOR_CONTROL_OPENED','Choose a failure scenario.');
+    case 'scenario-toggle':
+      return scenarioFault(value);
+    case 'scenario-inspect': {
+      const [title,,guide,page]=scenarios[value];
+      dismissModal();
+      goPage(page);
+      if (value==='two'||value==='schema') goTopic(CELEBRATION,'Messages');
+      if (value==='stopped') view.group=true;
+      return event(guide,'SCENARIO_INSPECTED',title,'',{redraw:true});
+    }
+    case 'lessons':
+      lessonsModal();
+      return event('lessons','LESSON_LIST_OPENED','Select one of the ten lessons.');
+    case 'lesson-start': {
+      const index=Number(value);
+      if (lab.lesson.active!==index) Object.assign(lab.lesson,{active:index,step:0,tracking:{},skipped:[]});
+      lessonMessage=null;
+      dismissModal();
+      state.guideOpen=true;
+      view.guideTab='next';
+      return event('lessons','LESSON_STARTED',lessons[index].title);
+    }
+    case 'skip-lesson': {
+      const title=lessons[lab.lesson.active]?.title??'Lesson';
+      checkLesson({},true);
+      return event('lessons','LESSON_SKIP_ACTION',title,'warn',{skipCheck:true});
+    }
+    case 'reset-open':
+      openModal('Reset Lab',notice('Reset both simulated environments and clear local lesson progress.','warn')+
+        '<div class="buttons">'+button('Cancel','dismiss')+button('Reset Lab','reset-confirm',{style:'danger',id:'confirm-reset'})+'</div>','reset');
+      return event('reset','RESET_CONFIRMATION_OPENED','Confirm to restore demo data.');
+    case 'reset-confirm':
+      return resetLab();
+  }
+  return event('ui','ACTION',action);
+}
+function submit(form) {
+  const kind=form.dataset.form;
+  if (kind==='topic-add'||kind==='topic-edit') return saveTopic(form,kind==='topic-edit');
+  if (kind==='produce') return submitProduce(form);
+  if (kind==='schema-evolve'||kind==='schema-register') return schemaResult(form,true);
+  if (kind==='reset-offsets') return saveOffsets(form);
+  if (kind==='acl') return saveAcl(form);
+  const fields=readForm(form);
+  if (kind==='topic-delete') {
+    const name=view.modalData.topic;
+    if (fields.confirm!==name) return formError(form,{confirm:'Type the exact topic name to confirm.'});
+    lab.topics=lab.topics.filter(topic=>topic.name!==name);
+    lab.streams=lab.streams.filter(stream=>stream.topic!==name);
+    if (name===CELEBRATION) {
+      stopConsumer(lab,'UNKNOWN_TOPIC_OR_PARTITION');
+      lab.group.committedOffsets={};
+      lab.routes=[];
+      lab.recentDelivery=null;
+    }
+    dismissModal();
+    goPage('topics');
+    return event('topics','TOPIC_DELETED',name,'good',{redraw:true});
+  }
+  if (kind==='connector-config') {
+    const errors={};
+    if (!/^[a-zA-Z0-9._-]{1,120}$/.test(fields.name)) errors.name='Enter a name using letters, numbers, periods, underscores or hyphens.';
+    else if (lab.connectors.some(connector=>connector.name===fields.name)) errors.name='A connector with this name already exists.';
+    if (!fields.url.trim()) errors.url='Enter a fictional connection URL.';
+    if (!topicNamed(fields.topic)) errors.topic='Select an existing topic.';
+    const poll=Number(fields.poll);
+    if (!Number.isSafeInteger(poll)||poll<1) errors.poll='Enter a positive whole number of milliseconds.';
+    if (Object.keys(errors).length) return formError(form,errors);
+    connectorWizard(3,{plugin:view.modalData.plugin,name:fields.name,config:{url:fields.url.trim(),topic:fields.topic,poll,keyColumn:fields['key-column']}});
+    return event('connect','CONNECTOR_CONFIG_REVIEW','Review JSON before launch.');
+  }
+  if (kind==='api') {
+    const bytes=crypto.getRandomValues(new Uint8Array(12));
+    const secret='SIM-'+[...bytes].map(byte=>byte.toString(16).padStart(2,'0')).join('').toUpperCase();
+    const key='CFSIM-••••-'+secret.slice(-4);
+    lab.apiKeys.push({key,owner:fields.owner,scope:'Cluster '+lab.id,created:Date.now()});
+    openModal('API key created',notice('Copy this simulated secret now. It is shown only once.')+
+      '<pre>'+safe(secret)+'</pre><p>'+safe(key)+' · '+safe(fields.owner)+'</p><div class="buttons">'+button('Done','dismiss',{style:'primary'})+'</div>','api-secret');
+    return event('api','API_KEY_CREATED',key+' · '+fields.owner,'good',{redraw:true});
+  }
+  return event('ui','FORM_SUBMITTED',kind);
+}
+function handleChange(element) {
+  const {name,value}=element;
+  if (element.dataset.messageFilter) {
+    view.messageFilters[element.dataset.messageFilter]=value;
+    view.messageLimit=50;
+    const tableRoot=$('#message-table');
+    if (tableRoot) tableRoot.innerHTML=renderMessagesTable(currentTopic());
+    return event('messages','MESSAGE_FILTER_CHANGED',element.dataset.messageFilter+'='+value);
+  }
+  if (element.dataset.topicVersion) {
+    view[name]=Number(value);
+    return event('schemas','TOPIC_SCHEMA_VERSION','version='+value,'',{redraw:true});
+  }
+  switch (name) {
+    case 'environment':
+      goEnvironment(value,'clusters');
+      return event('environments','ENVIRONMENT_SWITCHED',value,'',{redraw:true});
+    case 'cluster':
+      goPage(value?'overview':'clusters');
+      return event(value?'overview':'environments','CLUSTER_SELECTED',value||'Choose cluster','',{redraw:true,page:value?'overview':'clusters'});
+    case 'language':
+      state.language=value;
+      return event(lastGuide.key,'GUIDE_LANGUAGE',value==='zh'?'繁體中文':'English');
+    case 'difficulty':
+      state.guideLevel=Number(value);
+      return event(lastGuide.key,'GUIDE_LEVEL',value);
+    case 'internal':
+      view.internal=element.checked;
+      return event('topics','INTERNAL_TOPICS',view.internal?'shown':'hidden','',{redraw:true});
+    case 'validation':
+      currentTopic().schemaValidation=element.checked;
+      return event('schemas','TOPIC_SCHEMA_VALIDATION',element.checked?'ON':'OFF','good',{redraw:true});
+    case 'schema-version':
+      return perform('schema-version',value,element);
+    case 'compatibility':
+      currentSubject().compatibility=value;
+      return event('schemas','COMPATIBILITY_CHANGED',value,'good',{redraw:true});
+    case 'consumer-speed':
+      lab.group.speed=Number(value);
+      $('#speed-out').textContent=value+' messages/s';
+      return event('consumers','CONSUMER_SPEED_SET',value+' messages/s');
+    case 'offset-mode':
+      $('#specific-offset').hidden=value!=='specific';
+      $('#time-offset').hidden=value!=='time';
+      return event('commit','OFFSET_RESET_MODE',value);
+    case 'schema-type':
+      $('#field-schema').value=json(value==='AVRO'?AVRO:{type:'object',properties:{example:{type:'string'}},required:['example']});
+      return event('schemas','SCHEMA_FORMAT_SELECTED',value);
+    default:
+      if (element.matches('[data-filter],#sql-editor')) return null;
+      if (element.closest('form')) return event(guideText[lastGuide.key]?lastGuide.key:'ui','FIELD_UPDATED',
+        element.labels?.[0]?.textContent.trim()??name);
+      return null;
+  }
+}
+function updateInput(element) {
+  if (element.dataset.filter) {
+    const id=element.dataset.filter;
+    view.filters[id]=element.value;
+    const focus=focusToken();
+    renderPage();
+    restoreFocus(focus);
+    return event(guideText[view.page]?view.page:'ui','SEARCH_UPDATED',id+' · '+element.value);
+  }
+  if (element.dataset.messageFilter&&element.tagName==='INPUT') {
+    return handleChange(element);
+  }
+  if (element.id==='sql-editor') view.sql=element.value;
+  if (element.id==='field-retention') {
+    const value=Number(element.value);
+    $('#hint-retention').textContent=element.value&&Number.isSafeInteger(value)&&value>=-1?retentionText(value)+' · −1 = infinite':'−1 = infinite';
+  }
+  if (element.name==='consumer-speed') $('#speed-out').textContent=element.value+' messages/s';
+  return null;
+}
+document.addEventListener('click',click=>{
+  const element=click.target.closest('[data-act]');
+  if (element&&!element.disabled) {
+    const response=perform(element.dataset.act,element.dataset.value??'',element);
+    finish(response);
+  } else if (click.target.closest('tr[data-open]')) {
+    finish(openMessage(click.target.closest('tr[data-open]').dataset.open));
+  }
+});
+document.addEventListener('submit',submission=>{
+  const form=submission.target;
+  if (!form.matches('[data-form]')) return;
+  submission.preventDefault();
+  finish(submit(form));
+});
+document.addEventListener('change',change=>{
+  if (change.target.matches('input[data-message-filter]')) return;
+  const response=handleChange(change.target);
+  if (response) finish(response);
+});
+document.addEventListener('input',inputEvent=>{
+  const response=updateInput(inputEvent.target);
+  if (response) finish(response,true);
+});
+dialog.addEventListener('cancel',cancel=>{
+  cancel.preventDefault();
+  finish(perform('dismiss','',''));
+});
+
+function collectMetrics() {
+  const topics=Object.fromEntries(lab.topics.map(topic=>{
+    const rate=[topic.bytesIn,topic.bytesOut];
+    topic.bytesIn=0; topic.bytesOut=0;
+    return [topic.name,rate];
+  }));
+  const brokers=Object.fromEntries(lab.brokers.map(broker=>{
+    const rate=[broker.bytesIn,broker.bytesOut];
+    broker.bytesIn=0; broker.bytesOut=0;
+    return [broker.id,rate];
+  }));
+  lab.metrics.push({in:Object.values(topics).reduce((sum,rate)=>sum+rate[0],0),
+    out:Object.values(topics).reduce((sum,rate)=>sum+rate[1],0),lag:totalLag(),topics,brokers});
+  if (lab.metrics.length>30) lab.metrics.shift();
+}
+function updateLive(produced,read,rebalance,changed) {
+  if (view.page==='overview'||view.page==='topics'&&view.tab==='Overview'&&view.topic) {
+    const focus=focusToken();
+    renderPage();
+    restoreFocus(focus);
+  } else if (view.page==='topics'&&view.topic&&view.tab==='Messages'&&(produced||changed)) {
+    const focus=focusToken();
+    $('#message-table').innerHTML=renderMessagesTable(currentTopic());
+    restoreFocus(focus);
+  } else if (view.page==='sql'&&lab.query&&(produced||changed)) {
+    $('#sql-results').innerHTML=sqlResults();
+  } else if (view.page==='consumers'&&(produced||read||rebalance||changed)||
+    view.page==='topics'&&(!view.topic&&(produced||read||changed)||view.tab==='Consumers'&&(produced||read)||view.tab==='Partitions'&&(produced||changed))||
+    view.page==='brokers'&&(produced||read)||view.page==='connect'&&(produced||read)) {
+    const focus=focusToken();
+    if (focus?.id==='consumer-speed') {
+      $('#consumer-live').innerHTML=consumerReadouts();
+      $('#consumer-state').innerHTML=pill(lab.group.state);
+      $('#consumer-error').innerHTML=lab.group.lastError?notice(lab.group.lastError,'bad'):'';
+      drawCharts();
+    } else {
+      renderPage();
+      restoreFocus(focus);
+    }
+  }
+  renderPipeline();
+  updateHighlight();
+}
+let clockTimer;
+function tick() {
+  if (document.hidden) return;
+  const beforeLog=lab.log.at(-1);
+  const beforeProduced=lab.produced;
+  lab.clock+=1000;
+  let rebalanced=false;
+  if (lab.group.state==='Rebalancing'&&lab.clock>=lab.group.rebalanceUntil) {
+    const error=startConsumer(lab);
+    rebalanced=!error;
+    automatic(error?'auth':'rebalance',error||'group='+GROUP+' members='+lab.group.members.length,error?'bad':'good',error||'REBALANCE_COMPLETED');
+  }
+  runConnectors(lab);
+  const read=drain(lab);
+  const priorLog=lab.log.at(-1);
+  retentionSweep(lab,Date.now());
+  const retained=priorLog!==lab.log.at(-1);
+  if (retained) lastGuide={key:'topicChange',summary:lab.log.at(-1).summary,severity:''};
+  collectMetrics();
+  const finished=checkLesson({rebalanced});
+  updateLive(lab.produced!==beforeProduced,read,rebalanced,retained||beforeLog!==lab.log.at(-1));
+  if (finished||beforeLog!==lab.log.at(-1)) renderGuide();
+  if (finished && lessonMessage && lab.lesson.active===null) toast(lessonMessage.title+' · '+tr('Completed','已完成'),'good');
+  if (Date.now()>=toastUntil) $('#toast').hidden=true;
+  if (++secondsSinceSave>=3||finished) persist();
+}
+function scheduleClock() {
+  clearInterval(clockTimer);
+  if (!document.hidden) clockTimer=setInterval(tick,1000);
+  else persist();
+}
+document.addEventListener('visibilitychange',scheduleClock);
+window.addEventListener('pagehide',persist);
+window.addEventListener('resize',drawCharts);
+$('#brandmark').innerHTML=icon('logo');
+renderAll();
+scheduleClock();
+</script>
+</body>
+</html>
