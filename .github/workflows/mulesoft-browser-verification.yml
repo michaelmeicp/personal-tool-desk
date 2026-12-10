@@ -1,0 +1,65 @@
+name: Independent MuleSoft browser verification
+on:
+  push:
+    branches: [qa/mulesoft-browser-verification]
+permissions:
+  contents: read
+jobs:
+  native-browsers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - browser: chrome
+            name: Chrome
+          - browser: msedge
+            name: Edge
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install latest stable ${{ matrix.name }}
+        shell: bash
+        env:
+          MSSIM_BROWSER: ${{ matrix.browser }}
+        run: |
+          set -euo pipefail
+          if [ "$MSSIM_BROWSER" = chrome ]; then
+            curl --fail --silent --show-error --location --retry 3 https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o "$RUNNER_TEMP/mssim-chrome.deb"
+            sudo apt-get install -y "$RUNNER_TEMP/mssim-chrome.deb"
+            google-chrome --version
+          else
+            python3 - <<'PY'
+          import hashlib, json, os, pathlib, urllib.request
+
+          url = 'https://edgeupdates.microsoft.com/api/products?view=enterprise'
+          with urllib.request.urlopen(url, timeout=25) as response:
+              products = json.load(response)
+          stable = next(product for product in products if product['Product'] == 'Stable')
+          releases = [release for release in stable['Releases'] if release['Platform'] == 'Linux' and release['Architecture'] == 'x64']
+          latest = max(releases, key=lambda release: tuple(map(int, release['ProductVersion'].split('.'))))
+          artifact = next(item for item in latest['Artifacts'] if item['ArtifactName'] == 'deb')
+          path = pathlib.Path(os.environ['RUNNER_TEMP']) / 'mssim-edge.deb'
+          urllib.request.urlretrieve(artifact['Location'], path)
+          with path.open('rb') as package:
+              assert hashlib.file_digest(package, 'sha256').hexdigest() == artifact['Hash'].lower()
+          PY
+            sudo apt-get install -y "$RUNNER_TEMP/mssim-edge.deb"
+            microsoft-edge --version
+          fi
+      - name: Test the exact HTML in file and HTTP modes
+        shell: bash
+        env:
+          MSSIM_BROWSER: ${{ matrix.browser }}
+        run: |
+          set -euo pipefail
+          npm install --no-audit --no-fund --prefix "$RUNNER_TEMP/mssim-qa" playwright@1.62.0
+          export NODE_PATH="$RUNNER_TEMP/mssim-qa/node_modules"
+          sha256sum site/mulesoft-simulator/index.html
+          python3 -m http.server 8754 --bind 127.0.0.1 --directory site > "$RUNNER_TEMP/mssim-http.log" 2>&1 &
+          for attempt in 1 2 3 4 5; do
+            if curl --fail --silent http://127.0.0.1:8754/mulesoft-simulator/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl --fail --silent http://127.0.0.1:8754/mulesoft-simulator/ >/dev/null
+          node .github/qa/mulesoft_browser_smoke.cjs
