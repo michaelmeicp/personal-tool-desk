@@ -1,6 +1,9 @@
 # Michael · 工具桌
 Traditional Chinese personal homepage and browser-only AV/LED calculator. Zero dependencies at runtime; no analytics, accounts, private notes or server storage.
 
+## Interface v1.1
+The overview now includes live built-in, favorite and local-bookmark counts; a compact responsive directory; explicit search clearing and empty-state recovery; visible focus; and separate calculator input/results cards. Stored data and calculator formulas are unchanged.
+
 ## Build and test
 `npm test` verifies calculator geometry, units, reverse calculation, invalid numeric inputs, rounding, URL safety and backup schemas. `npm run build` copies the static `site/` sources into `dist/`. Serve `dist/` using any static web server. `tests/browser.mjs` uses the pre-existing host Playwright installation and isolated Chrome; TEST_URL can target the deployment. The test runner's host paths are environment-specific; they are not runtime assets.
 
