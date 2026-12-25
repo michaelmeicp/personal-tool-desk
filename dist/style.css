@@ -41,3 +41,5 @@ button:disabled{cursor:not-allowed;opacity:.5;background:#e7ece7}
 .link-arrow::after{content:'';position:absolute;top:6px;left:0;width:12px;height:1.7px;background:currentColor;transform:rotate(-45deg)}
 .icon .link-arrow{margin-left:0}
 @media(max-width:600px){.filters{flex-wrap:wrap;overflow:visible;gap:5px}.filters button{min-height:44px}}
+
+.recovery-notice{padding:14px 17px;margin:0 0 24px;background:#fff5e7;color:#6f400e;border:1px solid #e0c69d;border-radius:10px}.recovery-notice[hidden]{display:none}.recovery-notice p{font-size:13px;margin:5px 0 0}.recovery-notice a{color:inherit;text-decoration:underline;font-weight:700}
